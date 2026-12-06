@@ -1,0 +1,70 @@
+"""Export the executed stage-1 notebook as one offline HTML file (markdown-it-py)."""
+import base64
+from html import escape
+import json
+from pathlib import Path
+
+from markdown_it import MarkdownIt
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "notebooks/LeWorldModel_lab.ipynb"
+DESTINATION = ROOT / "reports/LeWM-stage1.html"
+
+STYLE = """
+*{box-sizing:border-box}
+body{max-width:870px;margin:0 auto;padding:42px 26px 65px;color:#253440;background:#fff;
+font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+h1,h2{line-height:1.4;color:#18384c}h1{margin-top:0;font-size:2.05rem}
+h2{margin-top:2.35rem;font-size:1.42rem}a{color:#175a77;text-underline-offset:3px}
+p{margin:.8rem 0}li{margin:.3rem 0}details{margin:1.1rem 0 .3rem;border:1px solid #cfdae0;
+border-radius:4px}summary{padding:.45rem .85rem;font-size:.88rem;color:#1a526b;cursor:pointer}
+pre,code{font-family:Consolas,monospace}pre{margin:0;overflow-x:auto;line-height:1.55;
+font-size:.83rem;padding:.7rem .8rem}details pre{border-top:1px solid #e1e7ea;background:#f6f8f9}
+p code,li code{background:#eef3f5;padding:.05rem .22rem}.result{margin:.3rem 0 1.1rem;
+background:#f1f6f7;border-left:3px solid #538388}figure{margin:1rem 0}img{max-width:100%;height:auto}
+@media(max-width:600px){body{padding:20px 14px}h1{font-size:1.6rem}}
+@media print{body{padding:0;font-size:10pt}figure,.result{break-inside:avoid}details{display:none}}
+"""
+
+
+def joined(value):
+    return "".join(value) if isinstance(value, list) else value
+
+
+def main():
+    nb = json.loads(SOURCE.read_text(encoding="utf-8"))
+    markdown = MarkdownIt("commonmark", {"html": False}).enable("table")
+    blocks = []
+    number = 0
+    for cell in nb["cells"]:
+        source = joined(cell["source"])
+        if cell["cell_type"] == "markdown":
+            blocks.append(markdown.render(source))
+            continue
+        number += 1
+        if cell["cell_type"] != "code" or cell.get("execution_count") != number:
+            raise ValueError(f"请先按顺序执行并保存第 {number} 个代码格。")
+        blocks.append(f"<details open><summary>实验代码 {number}</summary><pre><code>{escape(source)}</code></pre></details>")
+        for output in cell["outputs"]:
+            data = output.get("data", {})
+            if "image/png" in data:
+                encoded = joined(data["image/png"]).strip()
+                base64.b64decode(encoded, validate=True)
+                alt = "前三张已观察机械臂图像与第四张真实目标图像" if number == 2 else "实际与预测编码的192个坐标及前16个坐标的细节"
+                blocks.append(f'<figure><img alt="{alt}" src="data:image/png;base64,{encoded}"></figure>')
+            elif output.get("output_type") == "stream" or "text/plain" in data:
+                text = joined(output.get("text", data.get("text/plain", ""))).rstrip()
+                blocks.append(f'<pre class="result">{escape(text)}</pre>')
+            else:
+                raise ValueError(f"无法导出代码格 {number} 的输出：{output.get('output_type')}")
+    page = ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>LeWorldModel 实验记录 · 阶段一</title>'
+            f'<style>{STYLE}</style></head><body><main>{"".join(blocks)}</main></body></html>')
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    DESTINATION.write_text(page, encoding="utf-8")
+    print(DESTINATION)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,17 @@
+{
+  "mean": [
+    3.5727669540276966e-05,
+    -0.0005056222431816063
+  ],
+  "std_ddof1": [
+    0.5774142250475921,
+    0.5771828236322738
+  ],
+  "valid_rows": 2000000,
+  "original_rows": 2010000,
+  "mirror_sha256": "912e82536d67a04734c66966e5f042389ea826ea0e349b37b99dbaa88c0330c1",
+  "prefix_sha256": "e00fef082701537a7f1cca66d3629a4aef801baf6ae65b8fb26142068fb4f5e3",
+  "checked_original_rows": 1000,
+  "checked_valid_rows": 996,
+  "checked_max_rounding": 2.9740096607611122e-08
+}

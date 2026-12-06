@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+/local_inputs/
+/stage1/.cache/
+/stage1/cache/
+/archive/history-window-project/
