@@ -58,7 +58,8 @@ def main():
         number += 1
         if cell["cell_type"] != "code" or cell.get("execution_count") != number:
             raise ValueError(f"请先按顺序执行并保存第 {number} 个代码格。")
-        blocks.append(f"<details open><summary>实验代码 {number}</summary><pre><code>{escape(source)}</code></pre></details>")
+        show = " open" if cell["metadata"].get("code_open", False) else ""
+        blocks.append(f"<details{show}><summary>实验代码 {number}</summary><pre><code>{escape(source)}</code></pre></details>")
         for output in cell["outputs"]:
             data = output.get("data", {})
             if "image/png" in data:
@@ -75,7 +76,7 @@ def main():
         blocks.insert(1, '<nav class="contents" aria-label="实验目录">' + " ".join(sections) + "</nav>")
     page = ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>世界模型实验记录 · 视觉历史与动作选择</title>'
+            '<title>JEPA 的表征容量与历史记忆 · LeWorldModel 实验笔记</title>'
             f'<style>{STYLE}</style></head><body><main>{"".join(blocks)}</main></body></html>')
     DESTINATION.parent.mkdir(parents=True, exist_ok=True)
     DESTINATION.write_text(page, encoding="utf-8")

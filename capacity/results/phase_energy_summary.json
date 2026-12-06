@@ -1,0 +1,26 @@
+{
+  "radius": 0.8,
+  "rotation_deg": 60,
+  "train_seed": 81501,
+  "test_seed": 81502,
+  "train_episodes": 4096,
+  "test_episodes": 2048,
+  "frames_per_episode": 32,
+  "train_windows": 122880,
+  "test_windows": 61440,
+  "encoder_angles_degrees": "integers -90 to 89 inclusive",
+  "selected_angle_deg": {
+    "1": -90,
+    "2": 0
+  },
+  "population_mse": {
+    "position": [
+      0.8399999999999999,
+      0.5657142857142855
+    ],
+    "energy": [
+      0.5903999999999998,
+      0.5903999999999998
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 # 从视觉历史到腕关节运动
 
+> 编者注：下文的“第 6 节”沿用实验设计时的编号，指真实三帧与重复当前帧的对照。现版将这组冻结模型实验合入第 2 节。[现版主笔记](../LeWorldModel_lab.html#section-2) · [当时的完整版本](https://github.com/edwardwwwy/lewm-history-representation/blob/d963e0bd36e1eee98c95431dd7605a66be3e806a/LeWorldModel_lab.ipynb)
+
 ## 先固定问题和样本
 
 第 6 节有一个反例。前三帧中的腕关节一直向同一方向转，保留历史却没有让下一帧编码预测更准。现在分开测两个量：在真实图像编码中能否读出腕的转向？把冻结预测器的输出读成腕角时，历史消融的差别有多大？

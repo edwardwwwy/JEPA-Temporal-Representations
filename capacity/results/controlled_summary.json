@@ -1,0 +1,28 @@
+{
+  "steps": 800,
+  "learning_rate": 0.025,
+  "train_episodes": 512,
+  "test_episodes": 256,
+  "train_seed": 61703,
+  "test_seed": 61704,
+  "frames_per_episode": 32,
+  "train_windows": 14848,
+  "test_windows": 7424,
+  "cos_omega": 0.35,
+  "rho": 0.85,
+  "initial_angles_deg": [
+    10,
+    30,
+    45,
+    60,
+    80
+  ],
+  "population_min_mse": {
+    "one_frame": 0.2775000000000001,
+    "three_frames": 0.0
+  },
+  "test_reference_mse": {
+    "one_frame_y": 0.2782880729115589,
+    "three_frames_x": 1.0564805636156587e-30
+  }
+}
