@@ -1,76 +1,32 @@
-# JEPA 的表征容量与历史记忆
+# 从时间与动力学看表征学习
 
-**V2.0 探索笔记** · [打开离线阅读版](LeWorldModel_lab.html) · [打开主 Jupyter Notebook](LeWorldModel_lab.ipynb) · [V1.0 申请展示版与恢复包](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0)
+**JEPA 与 LeWorldModel 的表征容量与历史记忆 · V2.0 最终研究版**
 
-## 从这里读起
+LeWorldModel 的编码器一次只看一张图，预测器却能回看过去。如果未来可以靠过去几帧来预测，当前帧还值得用有限的坐标记住什么？这个问题把我从机械臂录像带到了能手算的振子，又带回实际的视觉世界模型。
 
-我从一个具体的预测开始：给 LeWorldModel 三张机械臂图和一串电机指令，它把下一张图预测成什么？冻结模型可以拿走过去的画面，却看不到训练过程中编码器怎样选择信息。我因此转向能写出运动方程的振子，再回到官方 Reacher 视觉模型，检验手算得到的直觉还能保留多少。
+**阅读主线**　[离线阅读版](LeWorldModel_lab.html) · [主 Jupyter Notebook](LeWorldModel_lab.ipynb) · [下载 V2.0 阅读版与恢复包](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v2.0.0)
 
-- **从原模型出发**。第 1–2 节包含官方权重推理、小规模论文结果复算和真实录像的历史消融。可以先看四张图，再顺着一格代码看预测器究竟收到了什么。[从第一节开始](LeWorldModel_lab.html#section-1)
-- **只给一个数，编码器存什么？** 第 3–8 节从位置与能量的手算例子走到像素训练。不同的初值有时选了完全不同的物理量，两个振子还让预测目标和动力学的影响显现出来。[单振子](LeWorldModel_lab.html#section-3) · [双振子](LeWorldModel_lab.html#section-6)
-- **带回真实视觉模型**。第 9 节比较三帧窄编码与一帧宽编码，再配对微调视觉骨干。真实历史改善部分预测，但没有追平宽单帧；额外训练历史对单帧姿态读出的影响也很小。[容量与历史](LeWorldModel_lab.html#section-9)
-- **经过同一姿态，未来还会不同吗？** 第 10 节让两条模拟轨迹共享当前画面和全部动作。64 对轨迹里，过去画面让官方模型预测两支未来编码差的平方误差下降 86.7%（按 32 条来源轨迹重采样，95% 区间 83.8%–89.1%）。未来肩角平均仅差 1.05°。普通单支 MSE 改善中，区分两支贡献约 18%，预测共同中点贡献约 82%。这是特定配对上冻结模型对历史的利用。 [相机画面与配对评分](LeWorldModel_lab.html#section-10) · [事先写定的对照](research/reacher_motion_protocol.md)
-- **同一物理差别怎样沿时间传播？** 第 11 节再跟踪五步。关节角的偏移几乎沿原方向，表达这一偏移的视觉编码方向却随着姿态改变。把完全相同的角度偏移移到另一姿态，输入像素的差图也会变化。冻结模型在 1 秒后仍能跟踪两支的差别，同时在它们共同的去向上积累误差。[五步轨迹与静态相机对照](LeWorldModel_lab.html#section-11) · [完整多步结果](research/results/reacher_motion_rollout.json)
+## 笔记里的三个转折
 
-## 亲自复算
+1. **拿走过去，能看到什么？** 从官方权重推理和论文中的位置读出开始。机械臂的冻结预测器对真实历史有反应，但潜空间误差的改善没有稳定转化为腕角的改善。这让我把问题从预测器的输入转到编码器的训练过程。[模型与消融](LeWorldModel_lab.html#section-1)
+2. **让网络自己选，一个数会存什么？** 在受控振子里，两帧位置有助于判断转向，因而会改变位置与能量的预测误差排序。像素网络有时学到了这种取舍，有些初始化却学出了三倍角。两个振子还表明，容易预测自身的编码，未必能最好地预测完整物理状态。[单振子](LeWorldModel_lab.html#section-2) · [容量、目标与可预测性](LeWorldModel_lab.html#section-3)
+3. **这一直觉能带回机械臂吗？** 三帧窄编码没能追平宽单帧，配对微调也没有显示训练历史带来清楚的额外姿态读出收益。把相机画面与动作严格对齐后，才看见微小运动差别怎样沿五步预测传递：模型能跟随两支之间的区别，同时在它们共同的去向上走偏。[视觉编码对照](LeWorldModel_lab.html#section-4) · [同姿态的两种未来](LeWorldModel_lab.html#section-5) · [一秒内的潜空间动力学](LeWorldModel_lab.html#section-6)
 
-在研究分支仓库根目录使用 Python 3.13。打开离线 HTML 即可阅读全部已执行结果；Notebook 可从第一格开始运行，涉及官方模型的部分使用固定检查点。[模型及代码来源](stage1/README.md) · [V1.0 实验与安装说明](capacity/README.md)
+## 亲自运行
+
+在包含主 Notebook 的仓库根目录使用 Python 3.13。下面的命令安装 CPU 环境并打开笔记；选用安装了这些依赖的内核，按顺序运行。主线使用随附的模拟轨迹、小模型权重及视觉编码。官方 Reacher 权重与模型定义可在首次加载时下载，也可使用 V2.0 恢复包中的校验副本。[模型来源与环境](stage1/README.md)
 
 ```sh
 python -m pip install -r stage1/requirements.txt
 python -m jupyterlab LeWorldModel_lab.ipynb
 ```
 
-第 10–11 节可以直接用随附的配对、官方权重与以下命令重算，结果写到个人目录。从实录重新生成模拟轨迹的步骤见[数据说明](research/data/README.md)。
+## 完整记录与版本
+
+整理前的 11 节实验笔记按原顺序保存，包含训练目标的实现、逐初始化对照、置信区间、静态相机实验与全部图表。两本 Notebook 都从仓库根目录运行。[完整记录 HTML](LeWorldModel_experiment_log.html) · [完整记录 Notebook](LeWorldModel_experiment_log.ipynb) · [从归档评分、从头重训与原图重建](research/reproduce.md)
+
+V2.0 的 Git 标签是 `v2.0.0`，V1.0 申请展示版的标签是 `v1.0.0`。两个版本都有独立的恢复包。要单独取得本版的源码，可执行下列命令；若使用下载的恢复包，按包内说明恢复源码、官方权重与模型定义。[V2.0 发布](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v2.0.0) · [V1.0 原发布与恢复包](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0)
 
 ```sh
-python -m research.reacher_motion_score --output local_inputs/reacher-motion-review
-python -m research.reacher_motion_rollout --output local_inputs/reacher-motion-review
-```
-
-第 9 节的下列两条命令分别重算冻结编码的线性读出和原版预测器评估。仓库已包含带有帧步号、实测动作和物理真值的逐帧嵌入，额外产物写入 `local_inputs/`。[原图重建与归档校验值](research/data/README.md)
-
-```sh
-python -m research.reacher_capacity --output local_inputs/reacher-review
-python -m research.reacher_native --output local_inputs/reacher-review
-```
-
-第 9 节的末块微调也可直接用已归档的六组参数重评分。以下命令分别用归档权重评分、重新训练到独立目录、对新权重评分。[适配权重](research/results/reacher_adapt_weights.npz) · [确认集评分实现](research/reacher_adapt_eval.py)
-
-```sh
-python -m research.reacher_adapt_eval --output local_inputs/reacher-adapt-review
-python -m research.reacher_adapt --output local_inputs/reacher-adapt/weights.npz
-python -m research.reacher_adapt_eval --weights local_inputs/reacher-adapt/weights.npz --output local_inputs/reacher-adapt
-```
-
-从上游 224×224 RGB 和官方权重独立重建第 9 节资产时，依次运行：
-
-```sh
-python -m pip install h5py==3.15.1 hdf5plugin==7.1.0 zstandard==0.24.0
-python -m research.reacher_data --output local_inputs/reacher-rebuild/reacher_transfer.npz --residual-output local_inputs/reacher-rebuild/reacher_last_block.npz --confirmation-output local_inputs/reacher-rebuild/reacher_confirmation.npz
-```
-
-第 6–8 节可从零生成模拟轨迹，用归档权重直接重评分。若要重训，第 7、8 节分别使用后两组命令，输出会单独保存。
-
-```sh
-python -m research.two_evaluation --output local_inputs/two-review
-python -m research.target_geometry
-python -m research.target_witness --output local_inputs/target-review
-python -m research.target_evaluation --output local_inputs/target-review
-python -m research.turn_reference
-python -m research.turn_evaluation --output local_inputs/turn-review
-
-python -m research.target_training --output local_inputs/target-rebuild
-python -m research.target_evaluation --models local_inputs/target-rebuild/target_models.npz --output local_inputs/target-rebuild
-python -m research.turn_training --output local_inputs/turn-rebuild
-python -m research.turn_evaluation --random local_inputs/turn-rebuild/turn_models.npz --output local_inputs/turn-rebuild
-```
-
-## 恢复展示版
-
-V1.0 的标签、源码和含官方模型资产的恢复包独立保存。可用下列命令在仓库旁打开这一冻结版本。[V1.0 发布与恢复](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0)
-
-```sh
-git fetch origin tag v1.0.0
-git worktree add --detach ../lewm-v1.0 v1.0.0
+git clone --branch v2.0.0 https://github.com/edwardwwwy/lewm-history-representation.git lewm-v2
 ```

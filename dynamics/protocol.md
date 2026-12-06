@@ -1,6 +1,6 @@
 # 从视觉历史到腕关节运动
 
-> 编者注：下文的“第 6 节”沿用实验设计时的编号，指真实三帧与重复当前帧的对照。现版将这组冻结模型实验合入第 2 节。[现版主笔记](../LeWorldModel_lab.html#section-2) · [当时的完整版本](https://github.com/edwardwwwy/lewm-history-representation/blob/d963e0bd36e1eee98c95431dd7605a66be3e806a/LeWorldModel_lab.ipynb)
+> 编者注：下文的“第 6 节”沿用实验设计时的编号，指真实三帧与重复当前帧的对照。完整实验记录将这组冻结模型实验合入第 2 节。[完整实验记录](../LeWorldModel_experiment_log.html#section-2) · [当时的完整版本](https://github.com/edwardwwwy/lewm-history-representation/blob/d963e0bd36e1eee98c95431dd7605a66be3e806a/LeWorldModel_lab.ipynb)
 
 ## 先固定问题和样本
 

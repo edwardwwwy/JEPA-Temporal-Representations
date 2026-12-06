@@ -1,6 +1,6 @@
 # 训练历史与表征容量 · 复算说明
 
-这个目录研究训练时预测器能回看多少帧，是否会改变单帧编码器保留的物理信息。沿着主笔记，第 3 节在两个指定特征中选择，第 4 节在 Reacher 录像上训练视觉网络，第 5 节把神经网络与物理真值放回同一个振子实验。[特征字典](../LeWorldModel_lab.html#section-3) · [Reacher 图像训练](../LeWorldModel_lab.html#section-4) · [从光点像素学习表征](../LeWorldModel_lab.html#section-5)
+这个目录研究训练时预测器能回看多少帧，是否会改变单帧编码器保留的物理信息。在完整实验记录中，第 3 节在两个指定特征中选择，第 4 节在 Reacher 录像上训练视觉网络，第 5 节把神经网络与物理真值放回同一个振子实验。[特征字典](../LeWorldModel_experiment_log.html#section-3) · [Reacher 图像训练](../LeWorldModel_experiment_log.html#section-4) · [从光点像素学习表征](../LeWorldModel_experiment_log.html#section-5)
 
 ## 研究依据
 

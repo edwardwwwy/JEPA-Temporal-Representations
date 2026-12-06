@@ -25,8 +25,11 @@ p code,li code{background:#eef3f5;padding:.05rem .22rem}.result{margin:.3rem 0 1
 background:#f1f6f7;border-left:3px solid #538388}figure{margin:1rem 0}img{max-width:100%;height:auto}
 table{border-collapse:collapse;margin:1rem 0}th,td{border-bottom:1px solid #d2dfe1;padding:.4rem .65rem;text-align:left}
 .contents{padding:.65rem 1rem;border-left:3px solid #b3c6c8;background:#f5f8f8}
-.contents a{display:inline-block;margin-right:1rem}h2{scroll-margin-top:1rem}
-@media(max-width:600px){body{padding:20px 14px}h1{font-size:1.6rem}}
+.contents ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.1rem 1.1rem;
+list-style:none;padding:0;margin:.25rem 0}.contents li{line-height:1.55;margin:.25rem 0}
+.contents strong{font-size:.92rem}.contents a{text-decoration:none}.contents a:hover{text-decoration:underline}
+h2{scroll-margin-top:1rem}
+@media(max-width:600px){body{padding:20px 14px}h1{font-size:1.6rem}.contents ul{grid-template-columns:1fr}}
 @media print{body{padding:0;font-size:10pt}figure,.result{break-inside:avoid}details{display:none}}
 """
 
@@ -52,14 +55,15 @@ def main():
                     if match:
                         anchor = f"section-{match[1]}"
                         token.attrSet("id", anchor)
-                        sections.append(f'<a href="#{anchor}">{escape(title)}</a>')
+                        sections.append(f'<li><a href="#{anchor}">{escape(title)}</a></li>')
             blocks.append(markdown.renderer.render(tokens, markdown.options, {}))
             continue
         number += 1
         if cell["cell_type"] != "code" or cell.get("execution_count") != number:
             raise ValueError(f"请先按顺序执行并保存第 {number} 个代码格。")
         show = " open" if cell["metadata"].get("code_open", False) else ""
-        blocks.append(f"<details{show}><summary>实验代码 {number}</summary><pre><code>{escape(source)}</code></pre></details>")
+        caption = escape(cell["metadata"].get("code_title", f"实验代码 {number}"))
+        blocks.append(f"<details{show}><summary>代码 · {caption}</summary><pre><code>{escape(source)}</code></pre></details>")
         for output in cell["outputs"]:
             data = output.get("data", {})
             if "image/png" in data:
@@ -73,10 +77,11 @@ def main():
             else:
                 raise ValueError(f"无法导出代码格 {number} 的输出：{output.get('output_type')}")
     if sections:
-        blocks.insert(1, '<nav class="contents" aria-label="实验目录">' + " ".join(sections) + "</nav>")
+        blocks.insert(1, '<nav class="contents" aria-label="研究问题"><strong>沿问题阅读</strong><ul>'
+                      + "".join(sections) + "</ul></nav>")
     page = ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>JEPA 的表征容量与历史记忆 · LeWorldModel 实验笔记</title>'
+            '<title>从时间与动力学看表征学习 · LeWorldModel 研究笔记 V2.0</title>'
             f'<style>{STYLE}</style></head><body><main>{"".join(blocks)}</main></body></html>')
     DESTINATION.parent.mkdir(parents=True, exist_ok=True)
     DESTINATION.write_text(page, encoding="utf-8")
