@@ -7,8 +7,8 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "notebooks/LeWorldModel_lab.ipynb"
-DESTINATION = ROOT / "reports/LeWM-stage1.html"
+SOURCE = ROOT / "LeWorldModel_lab.ipynb"
+DESTINATION = SOURCE.with_suffix(".html")
 
 STYLE = """
 *{box-sizing:border-box}
