@@ -34,7 +34,7 @@ The most interesting observation is that the model can follow how two motions di
 | **3. Connect time and capacity** | Two independent oscillators illustrate how observability depends on dynamics. A feature that helps predict the physical state need not be easy to predict in its own latent space. In the official visual model, three 16-dimensional frames do not match a single 48-dimensional frame on a common target, and short encoder adaptation gives no clear single-frame angle-readout advantage from longer history. |
 | **4. Follow latent dynamics** | Construct matched robot motions with the same current image and actions, then isolate the evolution of their difference from the error in their common motion. This is the paired-motion experiment shown above. |
 
-## What this project establishes — and what it does not
+## What this project establishes
 
 The controlled experiments show that the amount of history available during training can influence which features a network learns. The frozen-model experiments show that earlier motion can continue to affect predicted embeddings after real observations are no longer supplied. They do **not** establish that history always compensates for reduced latent capacity, that the official model explicitly represents velocity, or that the interventions improve planning or control.
 
