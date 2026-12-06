@@ -7,3 +7,17 @@
 3. 误差是预测与目标 192 个分量的平方差平均。保存每个窗口、每条轨迹的两种 MSE，以“沿用当前 MSE 减 LeWM MSE”作为配对改善量，正值表示 LeWM 更低。主要结果为轨迹等权的两个平均 MSE、平均改善量和改善轨迹数。另列轨迹的中位数、四分位数、范围，以及 LeWM 未胜过沿用当前的窗口数。保留全部轨迹和窗口。
 4. 因相邻窗口共享画面，先在每条轨迹内取平均，再对 32 条完整轨迹配对自助重采样 10,000 次（NumPy default_rng 种子 20261206）。报告平均改善量的 2.5% 和 97.5% 分位数。这描述本批轨迹之间的波动，不能消除连续选样和可能的预训练重叠。
 5. 推理全程 eval、FP32、固定参数。当前轮只测原三帧预测，不训练读出器，也不改变历史帧。公开数据重建和完整运行入口见同目录脚本。
+
+## 运行记录与复算
+
+在仓库根目录运行 `python -m baseline.prediction`，即可用官方预测器重新计算[逐窗误差](results/prediction_windows.csv)、[逐轨迹平均值](results/prediction_episodes.csv)和[统计汇总](results/prediction_summary.json)。预测器参数、动作标准化与第一阶段共用。输入文件包含本次从原图计算的 1,312 份单帧编码、对应的原始动作、轨迹号和原始步号。编码未经额外标准化。[输入文件](data/prediction_inputs.npz) · [预测实现](prediction.py) · [第一阶段来源和许可](../stage1/data/SOURCES.md)
+
+从原始像素重建输入时，在已安装第一阶段依赖的环境中运行以下命令。第一条安装数据解码库，第二条下载作者压缩归档的固定 120 MiB 前缀，核对内容摘要，再按轨迹恢复 RGB 和动作、运行完整视觉编码器。
+
+```sh
+python -m pip install h5py==3.15.1 hdf5plugin==7.1.0 zstandard==0.24.0
+python -m baseline.prediction_inputs
+python -m baseline.prediction
+```
+
+本机以 CPU FP32、PyTorch 2.12.0、NumPy 2.4.6、Transformers 4.57.6 运行。两次从同一原始数据重建的输入文件 SHA-256 均为 `e5d4a7e70d405e84422293112f7618a9863f1f0a2e9ec9fa81b4439274dc9f5b`。不同底层数值库可能改变浮点末位。另取轨迹 9 和 40 的首末窗口，直接从原图调用第一阶段单窗口推理入口。与批量计算从保存编码得到的模型 MSE 最大绝对差为 1.03 × 10⁻⁸，沿用当前编码的 MSE 最大绝对差为 1.20 × 10⁻⁷。[像素重建代码与原归档校验值](prediction_inputs.py)

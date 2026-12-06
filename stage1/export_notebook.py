@@ -1,4 +1,4 @@
-"""Export the executed stage-1 notebook as one offline HTML file (markdown-it-py)."""
+"""Export the executed project notebook as one offline HTML file (markdown-it-py)."""
 import base64
 from html import escape
 import json
@@ -22,6 +22,7 @@ pre,code{font-family:Consolas,monospace}pre{margin:0;overflow-x:auto;line-height
 font-size:.83rem;padding:.7rem .8rem}details pre{border-top:1px solid #e1e7ea;background:#f6f8f9}
 p code,li code{background:#eef3f5;padding:.05rem .22rem}.result{margin:.3rem 0 1.1rem;
 background:#f1f6f7;border-left:3px solid #538388}figure{margin:1rem 0}img{max-width:100%;height:auto}
+table{border-collapse:collapse;margin:1rem 0}th,td{border-bottom:1px solid #d2dfe1;padding:.4rem .65rem;text-align:left}
 @media(max-width:600px){body{padding:20px 14px}h1{font-size:1.6rem}}
 @media print{body{padding:0;font-size:10pt}figure,.result{break-inside:avoid}details{display:none}}
 """
@@ -50,7 +51,7 @@ def main():
             if "image/png" in data:
                 encoded = joined(data["image/png"]).strip()
                 base64.b64decode(encoded, validate=True)
-                alt = "前三张已观察机械臂图像与第四张真实目标图像" if number == 2 else "实际与预测编码的192个坐标及前16个坐标的细节"
+                alt = escape(cell["metadata"]["figure_alt"], quote=True)
                 blocks.append(f'<figure><img alt="{alt}" src="data:image/png;base64,{encoded}"></figure>')
             elif output.get("output_type") == "stream" or "text/plain" in data:
                 text = joined(output.get("text", data.get("text/plain", ""))).rstrip()
@@ -59,7 +60,7 @@ def main():
                 raise ValueError(f"无法导出代码格 {number} 的输出：{output.get('output_type')}")
     page = ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>LeWorldModel 实验记录 · 阶段一</title>'
+            '<title>LeWorldModel 实验记录 · 原模型复现与基线</title>'
             f'<style>{STYLE}</style></head><body><main>{"".join(blocks)}</main></body></html>')
     DESTINATION.parent.mkdir(parents=True, exist_ok=True)
     DESTINATION.write_text(page, encoding="utf-8")

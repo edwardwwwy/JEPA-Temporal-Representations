@@ -1,0 +1,38 @@
+{
+  "train_episodes": 64,
+  "test_episodes": 16,
+  "train_frames": 1024,
+  "test_frames": 256,
+  "train_position_mean": [
+    108.90108047053218,
+    88.84819610416889
+  ],
+  "train_position_std": [
+    37.92389954966103,
+    39.87610208680049
+  ],
+  "design_rank": 192,
+  "raw_mse_by_axis": [
+    6.977854284396184,
+    25.871568419499752
+  ],
+  "raw_mse": 16.42471135194797,
+  "standardized_mse_by_axis": [
+    0.004851722141936177,
+    0.016270367389632404
+  ],
+  "standardized_mse": 0.01056104476578429,
+  "train_mean_raw_mse": 1761.1254177651167,
+  "train_mean_standardized_mse": 1.1600742617975257,
+  "pearson_by_axis": [
+    0.9979721357493843,
+    0.9929792003786972
+  ],
+  "pearson_macro": 0.9954756680640408,
+  "model_revision": "77adaae0bc31deab21c93740d1f8bb947cd0bdec",
+  "data_revision": "6903a2de048b13819d812da0b4dd661290bc01e4",
+  "position_key": "pos_agent",
+  "model_weight_sha256": "566f223624ea4bfb39dbfe6ae731198dd6ea73b7b8919fed6b1ecafca810f7dd",
+  "dataset_prefix_sha256": "772abe98aa01852c31526663a8621b4383a09e06c720ace121e8d625db295530",
+  "features_sha256": "45d2e8ec3910edcf1be334bf43a21d2bc33da4dc797bbdd624ecc0301993f076"
+}
