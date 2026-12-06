@@ -4,7 +4,7 @@ A single image can show the position of a robot arm without revealing which way 
 
 This undergraduate project examines how visual history affects **what an encoder learns to retain** and **what a trained predictor can carry forward**. In the Reacher arm simulator, the predictor tracked the difference between the image encodings of two possible futures for a second, even as its average error on the individual paths grew.
 
-[English research notebook](LeWorldModel_showcase.ipynb) · [Read offline with figures](https://github.com/edwardwwwy/lewm-history-representation/releases/download/v2.0.0/research-showcase-en.html)
+[English research notebook](LeWorldModel_showcase.ipynb) · [Read offline with figures](LeWorldModel_showcase.html?raw=true)
 
 ## Two futures from the same pose
 
