@@ -1,45 +1,54 @@
 # JEPA 的表征容量与历史记忆
 
-**[科研申请展示版 V1.0 · 发布页与可离线打开的实验笔记](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0)**
+**预测器能看见过去几帧，会怎样改变编码器从当前一帧保留的信息？** 项目从 LeWorldModel 对机械臂轨迹的预测入手，逐步走到一个可以控制动力学、编码宽度和训练目标的双振子实验。[主 Notebook](LeWorldModel_lab.ipynb) · [离线阅读版](LeWorldModel_lab.html) · [V1.0 科研申请展示版与恢复包](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0)
 
-本页属于后续研究分支 `research/history-capacity`。V1.0 的前五节从 LeWorldModel 的公开模型出发，发现训练时增加预测历史，有时会让一维图像编码从能量转向有符号相位，其他训练也会学到三倍角成分。本分支在第 6 节追问：**当两个物理系统共用一个单帧编码时，过去几帧能弥补压缩造成的物理预测能力差距吗？** [本分支主 Notebook](LeWorldModel_lab.ipynb) · [可离线阅读的 HTML](LeWorldModel_lab.html) · [直接读第 6 节](LeWorldModel_lab.html#section-6)
+## 从复现走到研究问题
 
-## 一个数怎样同时描述两个振子？
+- **第 1–5 节**从公开权重与 Reacher 轨迹开始。先冻结模型，观察替换历史帧如何改变预测。再从头训练小型视觉编码器，发现训练时增加历史可以改变单帧可读出的物理特征，一维编码也会随初始化偏向不同特征。这部分已封存在 V1.0。
+- **第 6 节**让左右两个独立振子竞争同一个编码。每个光点的横、纵坐标表示位置和速度。左侧每步转 60°，右侧转 60° 或 120°。我们比较单帧编码有一个或两个数、预测器看一帧或四帧。在其他条件相同的八次配对中，一维模型有六次通过增加历史缩小了下一状态预测误差与二维单帧模型的差距，八次都未追平。固定物理读出的历史长度后，更换在不同历史条件下训练的编码器，仍能解释平均改善的大部分。[第 6 节](LeWorldModel_lab.html#section-6) · [逐初始化对照](research/results/two_compensation.csv) · [固定读出历史的比较](research/results/two_decomposition.csv)
 
-两个独立振子分别显示在左右面板。光点横纵坐标是该振子的位置和速度。左边每步转 60°，右边转 60° 或 120°，两种设置的单帧总体分布相同。
+## 第 7 节 · 为什么网络没有学到理论上可行的窄编码？
 
-先手算一个参考系统。假设每帧只保留两个位置的和。无噪声时，两个振子同频，四次读数只能区分四维状态中的两个方向；角速度不同时，四次读数能区分全部四个方向。加上实验使用的过程噪声，异频时，“位置之和看四帧”的下一状态 MSE 为 0.648，低于“分别保留两个位置看一帧”的 0.680。这给出了一种**用历史弥补窄编码**的具体方式。接下来的网络只拿到像素，能否学出支持同样预测的编码需要实测。[解析参考与生成器](research/two_modes.py)
+以两个转速不同的振子为例，每帧允许存一个数。比较两种编码，分别存左侧位置、存两侧位置之和。两个候选都标准化到方差 1。用过去四个数预测下一步，最优线性预测器给出如下总体均方误差，越低越好。[第 7 节](LeWorldModel_lab.html#section-7) · [解析计算](research/target_geometry.py) · [同一视觉网络内的显式构造](research/target_witness.py)
 
-## 让网络从图像学习
+| 预测什么？ | 只存左侧位置 | 存两侧位置之和 |
+|---|---:|---:|
+| 该编码自己的下一个数 | **0.553** | 0.792 |
+| 两个振子的下一状态，四坐标等权 | 0.744 | **0.648** |
 
-训练时，预测器根据 H 帧视觉编码预测下一帧编码。两种频率组合分别比较编码宽度 d=1、2 和训练历史 H=1、4，每组有四个参数初始化，共 32 个模型。全部模型使用相同的抽样窗口顺序，同一宽度内的条件逐初始化配对。训练只看亮度图。训练结束后冻结编码器，在 256 条校准轨迹上另拟合一个线性读出器，从最近 k 帧编码预测下一步真实的 (x₁,v₁,x₂,v₂)。同一种动力学下，所有模型使用相同的 512 条测试轨迹，对四个坐标等权计算 MSE，越低越好。两种动力学共用初态和基础噪声抽样。[训练前约定](research/protocol.md) · [训练实现](research/two_training.py) · [评分实现](research/two_evaluation.py)
+排序随目标反转。把一个振子完全丢掉，可以让编码本身更容易预测；两个频率混在一起，连续读数却能帮助分辨两侧运动。这给出了训练可能偏好单侧编码的理由。下一步可以改变训练目标，直接检验编码器会不会跟着改变。
 
-| 两侧步进角 | 一维，一帧训练与读出 | 一维，四帧训练与读出 | 二维，一帧训练与读出 | 一维弥补了多少差距？ |
-|---|---:|---:|---:|---|
-| 60° / 60° | 0.991 | 0.808 | 0.680 | 3 对部分弥补，1 对没有改善 |
-| 60° / 120° | 0.953 | 0.798 | 0.672 | 3 对部分弥补，1 对没有改善 |
+**改变目标，看单帧编码是否跟着变。** 在异频设置下保留自预测损失，额外让独立的线性预测头根据同样的历史预测下一物理状态。对左、右振子的误差分别给 9∶1、1∶1 或 1∶9 的权重。数据、每批窗口、初始化与训练步数配对。训练结束后冻结编码器，另拟合统一的线性读出，在 512 条新轨迹上评分。[训练前写定的方案](research/target_protocol.md) · [48 个新增模型的训练代码](research/target_training.py) · [统一评分代码](research/target_evaluation.py)
 
-表中是四个初始化的均值。两种动力学各自的四个配对都存在一维与二维的起始差距。按种子逐一检查，四帧的一维模型共六次缩小差距，八次比较均未追平本种子的二维单帧模型。在异频设置下，事先给定的位置编码显示追平在数学上可行；本次从像素训练出的编码没有达到它。[八项逐种子比较](research/results/two_compensation.csv) · [64 种训练与读出组合及分坐标误差](research/results/two_forecasts.csv)
+- 将强调的对象从右侧换成左侧，16 个宽度、历史与初始化组合中，左侧位置和速度的单帧平均读出 R² 均上升，右侧均下降。预测目标改变了可以从单帧读出的物理内容。[逐组配对](research/results/target_pairs.csv)
+- 当两侧同等重要时，一维四帧模型在四个初始化中有三个取得低于对应二维单帧模型的四坐标预测误差。例外是种子 97，两者分别为 **0.708 和 0.689**。只用自预测目标或侧重任一振子时，均为四次中的零次。带物理标签的结果说明训练目标能改变这种宽度与历史的权衡。该实验只检验了上述异频系统、线性读出和四个初始化，仍无法确定每个网络最终选择某个解的全部原因。[全部容量配对](research/results/target_capacity.csv) · [64 个模型的原始评分](research/results/target_rows.csv)
 
-**帮助来自读出器多看了几帧，还是训练改变了编码？** 先固定一帧训练所得的编码，让物理读出从一帧扩到四帧；再固定四帧读出条件，改用四帧训练所得的编码并重新拟合读出。沿这条比较路径，同频时，一维模型的平均 MSE 改善 0.183，其中两步分别贡献约 0.0002 与 0.1830；异频时总改善 0.155，两步分别贡献 0.019 与 0.136。异频种子 83 的第二步反而使误差上升约 0.110。平均收益主要出现在训练条件改变后，具体结果仍取决于参数初值。[逐种子分解](research/results/two_decomposition.csv) · [单帧可读出的物理量](research/results/two_probes.csv)
+## 阅读、复算与恢复
 
-这些结论针对两个给定转角、小网络、四个初始化和线性物理读出。增加宽度还改变了训练头参数数目与去相关项。测试轨迹的配对重采样区间衡量的是这批已训练模型的误差波动，推广到其他初始化或架构还需要新的训练。[区间估计](research/results/two_intervals.csv)
-
-## 复算与版本恢复
-
-在本分支仓库根目录下，用 Python 3.13 安装依赖。以下命令依次重算解析参考、用随附权重重评分、从像素重训并评估新权重。有 CUDA 环境时可以把 `--device cpu` 改为 `--device cuda`。
+离线 HTML 可直接打开。若要操作 Notebook，在 `research/history-capacity` 分支根目录使用 Python 3.13。第 6–7 节的模拟轨迹可由种子生成。前五节涉及官方模型资产，获取方式见 [V1.0 复算说明](capacity/README.md)。
 
 ```sh
 python -m pip install -r stage1/requirements.txt
-python -m research.two_modes
-python -m research.two_evaluation --output local_inputs/two-readouts
-python -m research.two_training --device cpu --output local_inputs/two-rebuild
-python -m research.two_evaluation --models local_inputs/two-rebuild/two_models.npz --output local_inputs/two-rebuild
+python -m jupyterlab LeWorldModel_lab.ipynb
 ```
 
-用 `python -m jupyterlab LeWorldModel_lab.ipynb` 打开完整研究过程。第 6 节的模拟数据可由种子本地生成；全本首次运行的官方 LeWM 复现还需模型文件。[分支归档模型](research/results/two_models.npz) · [前五节复算说明](capacity/README.md)
+用随附权重复核数据可跳过训练。以下命令分别计算解析误差、检验像素编码的显式构造、重算第 6 节和第 7 节结果。新输出写入 `local_inputs/`。[第 6 节归档权重](research/results/two_models.npz) · [第 7 节归档权重](research/results/target_models.npz)
 
-如需同时保留两版，可在仓库旁新建 V1.0 的独立工作目录。发布页的恢复包另含 Git 历史和复算主笔记所需的官方模型资产。[冻结版源代码](https://github.com/edwardwwwy/lewm-history-representation/tree/v1.0.0) · [V1.0 发布与恢复包](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0)
+```sh
+python -m research.target_geometry
+python -m research.target_witness --output local_inputs/review
+python -m research.two_evaluation --output local_inputs/review
+python -m research.target_evaluation --output local_inputs/review
+```
+
+如要重训第 7 节的 48 个模型，脚本默认优先使用 CUDA，无 CUDA 时使用 CPU。可显式传入 `--device cpu`。第 7 节的评分默认读取第 6 节随附的对照权重。
+
+```sh
+python -m research.target_training --output local_inputs/target-rebuild
+python -m research.target_evaluation --models local_inputs/target-rebuild/target_models.npz --output local_inputs/target-rebuild
+```
+
+V1.0 与后续工作分开保存。下列命令在仓库旁打开冻结源码，发布页另附 Git 历史与官方模型资产。[冻结版源码](https://github.com/edwardwwwy/lewm-history-representation/tree/v1.0.0) · [V1.0 发布页](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0)
 
 ```sh
 git fetch origin tag v1.0.0
