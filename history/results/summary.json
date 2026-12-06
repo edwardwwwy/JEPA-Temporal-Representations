@@ -1,0 +1,29 @@
+{
+  "n_episodes": 32,
+  "n_windows": 1216,
+  "real_mse": 0.006453794993400439,
+  "repeated_mse": 0.009127301033578604,
+  "delta_mean": 0.002673506040178166,
+  "delta_paired_bootstrap_95": [
+    0.002384988107367367,
+    0.0029741216815493414
+  ],
+  "episode_delta_quantiles": {
+    "min": 0.0011502759420852129,
+    "q25": 0.001983487241791169,
+    "median": 0.002535699640008572,
+    "q75": 0.003311746206906575,
+    "max": 0.004668087490197075
+  },
+  "episode_counts": {
+    "real_better": 32,
+    "repeated_better": 0,
+    "tied": 0
+  },
+  "window_counts": {
+    "real_better": 901,
+    "repeated_better": 315,
+    "tied": 0
+  },
+  "max_abs_real_baseline_difference": 3.725290298461914e-08
+}

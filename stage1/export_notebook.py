@@ -60,7 +60,7 @@ def main():
                 raise ValueError(f"无法导出代码格 {number} 的输出：{output.get('output_type')}")
     page = ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>LeWorldModel 实验记录 · 原模型复现与基线</title>'
+            '<title>LeWorldModel 实验记录 · 基线与历史帧消融</title>'
             f'<style>{STYLE}</style></head><body><main>{"".join(blocks)}</main></body></html>')
     DESTINATION.parent.mkdir(parents=True, exist_ok=True)
     DESTINATION.write_text(page, encoding="utf-8")

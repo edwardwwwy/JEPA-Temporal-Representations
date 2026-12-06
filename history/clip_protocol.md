@@ -6,4 +6,8 @@
 2. 按运动幅度从小到大排列，若相同则较早窗口在先。固定选第 5、20、34 名（名次从 1 开始），各代表本条轨迹中运动幅度较小、居中、较大的片段。
 3. 每段展示四张原始 RGB：前三张是连续历史，第四张是评分目标。选定后用窗口编号配对两种历史输入的误差，也可读取第四帧关节角解释实际发生的运动。片段选择只用已观测的关节角，既不使用未来画面，也不使用任一模型的误差。关节真值只用于举例，未输入预测器。
 
-原始图像和关节角取自作者的 Reacher 数据集固定修订。记录中的 `qpos` 是肩与腕两个关节的位置，单位为弧度。这里按角度正负描述关节运动方向，画面中的左右由相机视角决定。[作者数据](https://huggingface.co/datasets/quentinll/lewm-reacher/tree/e70a080d0d04c6072123c9ebd343acf7fff28dbf) · [数据来源与时间换算](../stage1/data/SOURCES.md)
+原始图像和关节角取自作者的 Reacher 数据集固定修订。记录中的 `qpos` 是肩与腕两个关节的位置，单位为弧度。这里按角度正负描述关节运动方向，画面中的左右由相机视角决定。[作者数据](https://huggingface.co/datasets/quentinll/lewm-reacher/tree/e70a080d0d04c6072123c9ebd343acf7fff28dbf) · [环境中的两个铰链关节](https://github.com/google-deepmind/dm_control/blob/main/dm_control/suite/reacher.xml#L23-L31) · [数据来源、时间换算与许可](../stage1/data/SOURCES.md)
+
+## 从原始图像复查取样
+
+从项目根目录运行 `python -m history.motion_clips`，将重新读入基线已核验的官方归档前缀，生成[离线片段](data/motion_clips.npz)。压缩文件内有原始 RGB、四帧的轨迹与原始步号、关节角（弧度）、三个间隔的角位移（度），以及只用过去两段计算的幅度。可用轨迹编号和起始步在[逐窗误差](results/windows.csv)中找到同一片段。[取数与排序代码](motion_clips.py) · [从零安装读档依赖](../baseline/README.md)
