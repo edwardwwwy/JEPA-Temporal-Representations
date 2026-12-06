@@ -16,19 +16,28 @@ RADIUS = 0.8
 THETA = np.pi / 3
 
 
-def oscillator(episodes, seed, frames=32):
-    """Return position and centered energy for stationary noisy rotations."""
+def states(episodes, seed, frames=32):
+    """Generate stationary noisy rotations. Last axis is (position, velocity)."""
     rng = np.random.default_rng(seed)
     rotation = np.array([[np.cos(THETA), -np.sin(THETA)], [np.sin(THETA), np.cos(THETA)]])
     state = rng.normal(size=(episodes, 2))
-    features = np.empty((episodes, frames, 2))
+    path = np.empty((episodes, frames, 2))
     for t in range(frames):
-        features[:, t, 0] = state[:, 0]
-        features[:, t, 1] = (np.sum(state ** 2, axis=1) - 2) / 2
+        path[:, t] = state
         if t + 1 < frames:
             noise = rng.normal(size=state.shape)
             state = RADIUS * (state @ rotation.T) + np.sqrt(1 - RADIUS ** 2) * noise
-    return features
+    return path
+
+
+def centered_energy(state):
+    return (np.sum(state ** 2, axis=-1) - 2) / 2
+
+
+def oscillator(episodes, seed, frames=32):
+    """Return position and centered energy for stationary noisy rotations."""
+    path = states(episodes, seed, frames)
+    return np.stack((path[..., 0], centered_energy(path)), axis=-1)
 
 
 def population_risk(angle_deg, history):
