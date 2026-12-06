@@ -20,8 +20,8 @@ BASELINE = HERE.parent / "baseline/results/prediction_windows.csv"
 
 
 @torch.inference_mode()
-def episode_errors(model, z, action):
-    """Return 38 next-encoding MSEs per condition: real history, repeated current."""
+def paired_predictions(model, z, action):
+    """Predict the next embedding of every window with real and repeated histories."""
     if model.training:
         raise ValueError("A frozen model in eval mode is required.")
     if z.shape != (41, 192) or action.shape != (40, 5, 2):
@@ -33,10 +33,15 @@ def episode_errors(model, z, action):
     repeated = real[:, -1:].expand_as(real)
     action_windows = torch.stack([controls[i:i + 3] for i in range(38)])
     action_embeddings = model.action_encoder(action_windows)
-    target = frames[3:]
-
     real_prediction = model.predict(real, action_embeddings)[:, -1]
     repeated_prediction = model.predict(repeated, action_embeddings)[:, -1]
+    return real_prediction, repeated_prediction
+
+
+def episode_errors(model, z, action):
+    """Return 38 next-encoding MSEs per condition: real history, repeated current."""
+    real_prediction, repeated_prediction = paired_predictions(model, z, action)
+    target = torch.from_numpy(z[3:])
     real_mse = (real_prediction - target).square().mean(dim=-1)
     repeated_mse = (repeated_prediction - target).square().mean(dim=-1)
     return real_mse.numpy(), repeated_mse.numpy()

@@ -1,0 +1,21 @@
+{
+  "n_train_frames": 984,
+  "n_episodes": 8,
+  "n_windows": 304,
+  "train_circular_mean_deg": 59.33484701501283,
+  "means": {
+    "real_error_deg": 3.1089807538903154,
+    "repeated_error_deg": 3.1582035162417608,
+    "target_readout_error_deg": 2.883142422850522,
+    "hold_current_error_deg": 10.873010177094637,
+    "constant_error_deg": 81.86974161187251,
+    "delta_deg": 0.04922276235144546
+  },
+  "delta_paired_bootstrap_95_deg": [
+    -0.04871435321274759,
+    0.14431408051574457
+  ],
+  "episodes_real_lower": 5,
+  "episodes_repeated_lower": 3,
+  "episodes_tied": 0
+}
