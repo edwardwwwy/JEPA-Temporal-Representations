@@ -1,39 +1,37 @@
 # Temporal Representations in World Models
 
-**LeWorldModel / JEPA · Representation Learning · Temporal Dynamics**
+**Representation learning through time and dynamics**
 
-An exploration of representation learning from the perspective of time and dynamics. This project uses LeWorldModel and simulated physical systems to study visual history, learned state representations and the evolution of representations during prediction.
+This undergraduate research project explores how neural networks represent physical motion and how temporal information influences learned representations. It combines experiments on LeWorldModel (JEPA) with simulated dynamical systems.
 
-[**English Notebook**](LeWorldModel_showcase.ipynb) · [中文研究探索](LeWorldModel_lab.ipynb)
+LeWorldModel encodes each camera image into a vector and predicts future vectors from recent observations and actions. The project studies both what the encoder learns during training and how these representations evolve during prediction.
 
-## Research
+[**English research notebook**](LeWorldModel_showcase.ipynb) · [中文研究笔记](LeWorldModel_lab.ipynb)
 
-- **World models:** LeWorldModel inference, training verification and analysis of temporal context.
-- **Representation learning:** controlled dynamical systems, feature selection, observability and the relationship between temporal information and representation capacity.
-- **Latent dynamics:** prediction in learned representation spaces, multi-step rollouts and the relationship between physical motion and latent-space trajectories.
+## Project work
 
-## Selected visualisations
+- Ran the official LeWorldModel checkpoint, checked a training update and reconstructed the published TwoRoom position-readout experiment on a smaller sample.
+- Trained small predictive representation models on simulated oscillators to study the effects of history, representation capacity and physical dynamics on learned features.
+- Analysed the pretrained model in Reacher, including history ablations and multi-step prediction in latent space.
 
-### Motion and latent dynamics
+## Motion in physical and latent space
 
-![Paired Reacher trajectories with an identical current image.](figures/paired-motion.png)
+![Two Reacher motions that reach the same pose with different velocities.](figures/paired-motion.png)
 
-Two robot-arm trajectories pass through the same pose with different velocities. Their current images and motor commands are identical, while their earlier visual histories and subsequent motion differ.
+The two rows show different movements of a robot arm under identical motor commands. At 0 s, the camera images are identical, but the velocities differ. Their earlier images are the only information available to the model that distinguishes the two motions.
 
-![Evolution of physical and latent differences during prediction.](figures/latent-evolution.png)
+![Measured physical paths and a two-dimensional projection of observed and predicted latent paths.](figures/physical-latent-paths.png)
 
-The joint-angle difference stays nearly aligned with its initial direction, while the corresponding latent-space difference changes direction. In a 64-pair experiment, the frozen LeWorldModel preserves much of this distinction over five prediction steps (one second) without new images, even as the overall prediction error grows.
+**Left:** paths of the two robot-arm fingertips in physical space. **Right:** the same two motions represented in the model's latent space (shown in a two-dimensional projection). Solid lines are the encoded simulator observations; dashed lines are the predictions produced without new images. Across 64 paired motions, the pretrained model retained much of the distinction between the two movements over five prediction steps, despite increasing overall prediction error.
 
-### Learned representations of a dynamical system
+## Learned representations of a physical system
 
-![Scalar encoders trained with different amounts of history.](capacity/results/pixel_response_maps.png)
+![Learned scalar encodings across the oscillator phase plane.](figures/oscillator-representations.png)
 
-Learned representations of an oscillator under different training histories and initialisations, including energy-like, phase-like and threefold angular patterns.
+Each panel visualises the output of a one-dimensional encoder across an oscillator's position and velocity. The predictor receives one frame during training in the top row (H=1), and two in the bottom row (H=2). Some encoders shift from representing energy (rings) to a signed combination of position and velocity (bands). Other initialisations produce different patterns.
 
-## Project materials
+---
 
-- [Experiment log (中文)](LeWorldModel_experiment_log.ipynb)
-- [Reproduction and archived results](research/reproduce.md)
-- [V2.0 release](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v2.0.0)
+[Experiment log (中文)](LeWorldModel_experiment_log.ipynb) · [Reproduction](research/reproduce.md) · [V2.0 release](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v2.0.0)
 
-Based on [LeWorldModel](https://arxiv.org/abs/2603.19312) and its [official implementation](https://github.com/lucas-maes/le-wm). Student-directed undergraduate research with AI-assisted design, implementation, analysis and writing.
+Based on [LeWorldModel](https://arxiv.org/abs/2603.19312) ([official implementation](https://github.com/lucas-maes/le-wm)). Student-directed research with AI-assisted design, implementation, analysis and writing.
