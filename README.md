@@ -1,6 +1,14 @@
 # JEPA 的表征容量与历史记忆
 
-**预测器能看见过去几帧，会怎样改变编码器从当前一帧保留的信息？** 项目从 LeWorldModel 对机械臂轨迹的预测入手，逐步走到一个可以控制动力学、编码宽度和训练目标的双振子实验。[主 Notebook](LeWorldModel_lab.ipynb) · [离线阅读版](LeWorldModel_lab.html) · [V1.0 科研申请展示版与恢复包](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0)
+**预测器能看见过去几帧，会怎样改变编码器从当前一帧保留的信息？** 项目从 LeWorldModel 对机械臂轨迹的预测入手，逐步走到一个可以控制动力学、编码宽度和训练目标的双振子实验。[主 Notebook](LeWorldModel_lab.ipynb) · [离线阅读版](LeWorldModel_lab.html) · [最新研究 · 第 8 节](LeWorldModel_lab.html#section-8) · [V1.0 科研申请展示版与恢复包](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0)
+
+## 第 8 节 · 历史让原来的信息更好预测，还是改变了被预测的内容？
+
+第 7 节用物理监督验证训练目标会影响编码选择。第 8 节回到无标签训练，编码器只凭图像学习预测自己下一步的输出。我们让两只振子沿固定方向旋转，或让它们在每一步独立随机选择转向。两种环境的单帧分布和一步位置相关相同。冻结各编码器后，在同一组测试轨迹上分别替换读出窗口、过去编码和未来目标，并从同一个物理状态再抽取一次未来，估计每种目标自身的不可预测程度。[实验约定](research/turn_protocol.md) · [动力学](research/turn_dynamics.py) · [交叉评分与两次未来](research/turn_evaluation.py)
+
+固定转向且每帧只有一个编码坐标时，从一帧训练得到的编码出发，只把预测窗口从一帧扩到四帧，自预测误差平均降低 **0.0110**。换成四帧训练得到的编码，同样只扩大预测窗口，误差降低 **0.2074**。两个数字各自在同一编码上比较，均为四个初值的标准化 MSE 降幅。两种编码分别用各自的训练窗口预测自己，误差总共降低 0.154。由两次未来估计，目标自身的不可预测部分降低 0.209，剩余误差反而增加 0.055。随机转向时，两次扩大窗口的平均降幅都仅约 **0.0002**。对位置这个手算例子，随机转向使下一位置的条件均值只取决于当前位置；过去的位置即使有助于推断速度，也不能预知下一次转向。[逐初值比较](research/results/turn_comparisons.csv) · [位置与能量的手算参照](research/turn_reference.py)
+
+相似的误差也可能对应不同的物理内容。固定转向的二维模型中，种子 83 的一帧训练编码主要保留右振子的状态，四帧训练编码主要保留左振子的状态，对各自这侧位置和速度的平均线性读出 R² 均约为 **0.98**。它们预测自身的误差分别为 **0.385** 和 **0.374**；让四帧训练编码预测旧编码的未来，误差升至 **1.010**。这是本次双振子实验中的一个初始化，其他初值的完整结果也已保留。[单帧物理读出](research/results/turn_probes.csv) · [全部输入与目标组合](research/results/turn_risks.csv)
 
 ## 从复现走到研究问题
 
@@ -25,14 +33,23 @@
 
 ## 阅读、复算与恢复
 
-离线 HTML 可直接打开。若要操作 Notebook，在 `research/history-capacity` 分支根目录使用 Python 3.13。第 6–7 节的模拟轨迹可由种子生成。前五节涉及官方模型资产，获取方式见 [V1.0 复算说明](capacity/README.md)。
+离线 HTML 可直接打开。若要操作 Notebook，在 `research/history-capacity` 分支根目录使用 Python 3.13。第 6–8 节的模拟轨迹可由种子生成。前五节涉及官方模型资产，获取方式见 [V1.0 复算说明](capacity/README.md)。
 
 ```sh
 python -m pip install -r stage1/requirements.txt
 python -m jupyterlab LeWorldModel_lab.ipynb
 ```
 
-用随附权重复核数据可跳过训练。以下命令分别计算解析误差、检验像素编码的显式构造、重算第 6 节和第 7 节结果。新输出写入 `local_inputs/`。[第 6 节归档权重](research/results/two_models.npz) · [第 7 节归档权重](research/results/target_models.npz)
+第 8 节的固定转向条件沿用第 6 节的 16 个无标签模型，随机转向条件另训练 16 个模型。前两条命令计算手算参照、用归档权重重做评估；后两条从头训练随机组并评分。训练脚本自动选择 CUDA 或 CPU。[固定转向权重](research/results/two_models.npz) · [随机转向训练](research/turn_training.py) · [随机转向权重](research/results/turn_models.npz)
+
+```sh
+python -m research.turn_reference
+python -m research.turn_evaluation --output local_inputs/turn-review
+python -m research.turn_training --output local_inputs/turn-rebuild
+python -m research.turn_evaluation --random local_inputs/turn-rebuild/turn_models.npz --output local_inputs/turn-rebuild
+```
+
+第 6–7 节也可用归档权重重评分。下列命令计算解析误差、检验像素编码的显式构造，分别重算两节结果。[第 7 节归档权重](research/results/target_models.npz)
 
 ```sh
 python -m research.target_geometry
