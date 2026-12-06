@@ -1,0 +1,85 @@
+{
+  "episodes_attempted": 32,
+  "episodes_scored": 32,
+  "pairs_attempted": 64,
+  "pairs_scored": 64,
+  "ignored_failed_attempts": 0,
+  "latent_dimension": 192,
+  "repeat_gap_gain": 0.0,
+  "bootstrap_seed": 61207,
+  "bootstrap_replicates": 10000,
+  "gap_gain": {
+    "estimate": 0.8673154227494089,
+    "episode_bootstrap_95": [
+      0.8381600321848531,
+      0.8906740845309934
+    ]
+  },
+  "signed_projection_slope": {
+    "estimate": 0.7922271327153783,
+    "episode_bootstrap_95": [
+      0.7426497863529251,
+      0.8382081245959755
+    ]
+  },
+  "mean_target_gap_squared": 0.0038323090906422453,
+  "shared_prediction_branch_mse_lower_bound": 0.0009580772726605613,
+  "mean_branch_mse": {
+    "full": 0.006819575759029734,
+    "repeat": 0.011470486277186028
+  },
+  "mean_midpoint_mse": {
+    "full": 0.006692453681133369,
+    "repeat": 0.010512409004525467
+  },
+  "physical_pair_gaps": {
+    "early_shoulder_angle_gap_deg": {
+      "mean_signed": -22.75230761981892,
+      "mean_absolute": 22.75230761981892
+    },
+    "early_shoulder_velocity_gap_rad_s": {
+      "mean_signed": 4.0,
+      "mean_absolute": 4.0
+    },
+    "current_shoulder_velocity_gap_rad_s": {
+      "mean_signed": 0.17704674415253224,
+      "mean_absolute": 0.17704674415253224
+    },
+    "future_shoulder_velocity_gap_rad_s": {
+      "mean_signed": 0.04603696585825441,
+      "mean_absolute": 0.04638194734880162
+    },
+    "current_shoulder_angle_gap_deg": {
+      "mean_signed": 0.0,
+      "mean_absolute": 0.0
+    },
+    "future_shoulder_angle_gap_deg": {
+      "mean_signed": 1.0436049700361085,
+      "mean_absolute": 1.047884985831948
+    },
+    "early_wrist_angle_gap_deg": {
+      "mean_signed": -4.917478563968408,
+      "mean_absolute": 5.396895872597787
+    },
+    "early_wrist_velocity_gap_rad_s": {
+      "mean_signed": 0.0,
+      "mean_absolute": 0.0
+    },
+    "current_wrist_velocity_gap_rad_s": {
+      "mean_signed": 0.05812149278615922,
+      "mean_absolute": 0.0583765709790635
+    },
+    "future_wrist_velocity_gap_rad_s": {
+      "mean_signed": 0.013425101513164003,
+      "mean_absolute": 0.013548721199939745
+    },
+    "current_wrist_angle_gap_deg": {
+      "mean_signed": 0.0,
+      "mean_absolute": 0.0
+    },
+    "future_wrist_angle_gap_deg": {
+      "mean_signed": 0.2924142227208229,
+      "mean_absolute": 0.2929191425790263
+    }
+  }
+}

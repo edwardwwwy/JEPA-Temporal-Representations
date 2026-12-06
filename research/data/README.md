@@ -28,3 +28,16 @@ python -m research.reacher_data --device cuda
 | `reacher_example.npz` | `c86fe193cbf72378e181776fab85ff4877467e0b69250c7b1cb887daa9d2f0fc` |
 
 随附的 `reacher_last_block.npz` 具有与主资产相同的轨迹号、步号。其 `residual` 为 ViT 最后一块 attention 残差相加之后、最后 MLP 的 layer norm 之前的 CLS，形状 (128,41,192)，FP32。确认集中的 `residual` 以相同方式构造。若需官方 projector 输入的 ViT CLS，可在完整重建时加 `--cls-output local_inputs/reacher-transfer/reacher_cls.npz`。回放全部 5,248 帧，直接用这一残差运行原版最后 MLP、残差相加、输出层归一化和 projector，与完整编码器得到的 `z` 最大绝对差为 9.54×10⁻⁶。GPU 对照旧轨迹 9 的 41 个已归档 CPU 编码，最大绝对差为 3.81×10⁻⁶；独立取出示例四帧重新推理，与轨迹 137 的对应嵌入相差至多 1.67×10⁻⁶。
+
+## 共享当前画面与控制的两条运动
+
+第 10 节复用确认集的 32 条实录指令，重新模拟了 64 对运动。`reacher_motion_pairs.npz` 的 `z` 为 (64,2,4,192)，`qpos` 和 `qvel` 为 (64,2,4,2)，时间顺序为 −0.4、−0.2、0、+0.2 秒，分支顺序为初始肩速减 2、加 2 rad/s。`controls` 为两支共用的 (64,3,5,2) 原始动作，`example_rgb` 保存第一对的全部八张相机图。`attempt_*` 字段保留全部求解尝试。当前两个关节位置相同，当前速度因支而异。未干预的模拟器回放相对这批原录像的最大关节角和角速度误差分别小于 9×10⁻¹⁶ rad、1.2×10⁻¹⁵ rad/s，平均 RGB 绝对误差 0.0601/255。两条干预轨迹相遇时的最大姿态校正是 3.91×10⁻¹⁴ rad。128 个干预初态中有 5 个腕角略超名义软限位 ±160°，64 个实录初态中有 3 个。全部保留。[配对与采样约定](../reacher_motion_protocol.md) · [实现](../reacher_motion_pairs.py)
+
+仓库随附的配对归档 SHA-256 为 `651c24f90d613753f91aef3c0e60f9585dc8c7f7ad79a71b0e118772cdb5082e`。直接评分只需主 Notebook 环境与冻结的官方权重。若要从官方轨迹重新生成图像和编码，在项目根目录先安装上文的 HDF5 依赖，再执行：
+
+```sh
+python -m pip install scipy==1.17.1 mujoco==3.3.7
+python -m pip install --no-deps dm-control==1.0.34
+python -m research.reacher_motion_pairs --output local_inputs/reacher-motion-rebuild/pairs.npz
+python -m research.reacher_motion_score --data local_inputs/reacher-motion-rebuild/pairs.npz --output local_inputs/reacher-motion-rebuild
+```
