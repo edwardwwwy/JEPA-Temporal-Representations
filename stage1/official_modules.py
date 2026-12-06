@@ -34,7 +34,10 @@ def load_official_modules():
     if package is not None and package.version == "0.1.1":
         sources = {name: package.locate_file(folder + name).read_bytes() for name in SOURCES}
     else:
-        cache = Path.home() / ".cache/lewm-stage1" / f"{WHEEL_SHA}.whl"
+        # The V1.0 recovery archive can supply the exact upstream wheel offline.
+        cache = Path(__file__).resolve().parents[1] / "local_inputs/reacher" / WHEEL.rsplit("/", 1)[1]
+        if not cache.is_file():
+            cache = Path.home() / ".cache/lewm-stage1" / f"{WHEEL_SHA}.whl"
         if not cache.exists():
             with urlopen(WHEEL, timeout=90) as response:
                 downloaded = verified(response.read(), WHEEL_SHA)

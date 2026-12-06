@@ -9,3 +9,4 @@ einops==0.8.1
 matplotlib==3.10.6
 ipykernel==6.31.0
 jupyterlab==4.4.7
+markdown-it-py==4.2.0
