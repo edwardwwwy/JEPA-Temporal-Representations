@@ -1,0 +1,41 @@
+{
+  "purpose": "Snapshot of the former V2 release before the bilingual edition. The archived bundle contains the original annotated tag object.",
+  "commit": "db7275b5c1b8627f60640a2a1492e4be41d23f0c",
+  "annotated_tag_object": "0cf399e1e81188a7acdd91c4ad34f3be4fe0713d",
+  "original_release": {
+    "id": 471576347,
+    "tag_name": "v2.0.0",
+    "target_commitish": "main",
+    "name": "V2.0 最终研究版 · 从时间与动力学看表征学习",
+    "body": "V2.0 从一个时间上的分工出发：视觉编码器逐帧观察，预测器可以回看过去。六章笔记从官方 LeWorldModel 的一次推理与论文小规模复算，走到振子中的表征选择、实际视觉骨干上的有限证据，以及机械臂两支运动的一秒潜空间轨迹。\n\n**阅读或动手**\n\n- 下载 `LeWorldModel_lab.html`，双击即可阅读主线、图表与代码。希望亲手修改时，打开[主 Notebook](https://github.com/edwardwwwy/lewm-history-representation/blob/v2.0.0/LeWorldModel_lab.ipynb)。\n- `LeWorldModel_experiment_log.html` 是整理前的完整记录，保留逐种子结果、例外、详细推导与附加对照。[可运行完整记录](https://github.com/edwardwwwy/lewm-history-representation/blob/v2.0.0/LeWorldModel_experiment_log.ipynb)\n- `lewm-v2.0-recovery.zip` 含精确 Git 版本、默认评分路线所需的官方模型资产、授权、SHA-256 及恢复说明。首次安装 Python 依赖需要软件包索引或本地安装包。[运行与复算](https://github.com/edwardwwwy/lewm-history-representation/blob/v2.0.0/README.md)\n\n[V1.0 申请展示版与独立恢复包](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0) 继续使用原标签与原发布资产。\n",
+    "created_at": "2026-12-06T22:03:57Z",
+    "published_at": "2026-12-06T22:05:39Z",
+    "html_url": "https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v2.0.0",
+    "draft": false,
+    "prerelease": false,
+    "immutable": false,
+    "assets": [
+      {
+        "id": 842745098,
+        "name": "lewm-v2.0-recovery.zip",
+        "size": 115118867,
+        "digest": "sha256:065c93a1d81c3080325d0899ab0f23d95eb9c481c5bc3330a62d23046f74f1d9",
+        "browser_download_url": "https://github.com/edwardwwwy/lewm-history-representation/releases/download/v2.0.0/lewm-v2.0-recovery.zip"
+      },
+      {
+        "id": 842745104,
+        "name": "LeWorldModel_experiment_log.html",
+        "size": 1160125,
+        "digest": "sha256:39f0c7cdcd9dd379b9d0830297ddce7998f2d28bd90546a0ad5c24ae9782b952",
+        "browser_download_url": "https://github.com/edwardwwwy/lewm-history-representation/releases/download/v2.0.0/LeWorldModel_experiment_log.html"
+      },
+      {
+        "id": 842745099,
+        "name": "LeWorldModel_lab.html",
+        "size": 529769,
+        "digest": "sha256:08e4529f43559c79b6c0772518ce5d7f875a41c06c6ccaf26495baa39c016cbd",
+        "browser_download_url": "https://github.com/edwardwwwy/lewm-history-representation/releases/download/v2.0.0/LeWorldModel_lab.html"
+      }
+    ]
+  }
+}

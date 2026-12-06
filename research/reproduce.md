@@ -1,6 +1,6 @@
 # 完整记录的复算入口
 
-从[主 Notebook](../LeWorldModel_lab.ipynb)阅读六章研究主线，从[完整实验记录](../LeWorldModel_experiment_log.ipynb)查看原有的十一节。两者都在仓库根目录运行。默认路径会从原始片段、归档权重或逐帧编码重算相应的推理和评分。重训及重新渲染需要的时间和依赖另列在各实验说明中。
+从[中文研究探索 Notebook](../LeWorldModel_lab.ipynb)阅读六章研究主线，从[中文实验工作记录](../LeWorldModel_experiment_log.ipynb)查看按时间顺序保留的十一节。[英文展示 Notebook](../LeWorldModel_showcase.ipynb)选取其中五个问题。三本都在仓库根目录运行。默认路径会从原始片段、归档权重或逐帧编码重算相应的推理和评分。重训及重新渲染需要的时间和依赖另列在各实验说明中。
 
 | 主笔记 | 完整记录 | 代码、数据与判断依据 |
 |---|---|---|
