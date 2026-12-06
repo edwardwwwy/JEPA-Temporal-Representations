@@ -1,48 +1,61 @@
-# Visual history and motion in LeWorldModel
+# Visual History and Representation Dynamics in LeWorldModel
 
-A single image can show the position of a robot arm without revealing which way it is moving. LeWorldModel, a joint-embedding predictive architecture (JEPA), encodes each image separately. Its predictor uses three frame encodings and the corresponding motor commands to forecast the next encoding.
+*An undergraduate research exploration of representation learning through time and dynamics.*
 
-This undergraduate project examines how visual history affects **what an encoder learns to retain** and **what a trained predictor can carry forward**. In the Reacher arm simulator, the predictor tracked the difference between the image encodings of two possible futures for a second, even as its average error on the individual paths grew.
+A photograph can tell us where a robot arm is, but not necessarily which way it is moving. Two arms can pass through exactly the same pose, execute identical motor commands, and still have different futures.
 
-[English research notebook](LeWorldModel_showcase.ipynb) · [Read offline with figures](LeWorldModel_showcase.html?raw=true)
+This project starts from that observation. If a world model can use past observations, how does that affect what its encoder learns to represent? And when a model predicts several steps into the future without seeing new images, what becomes of the information carried by its history?
 
-## Two futures from the same pose
+I explore these questions using **LeWorldModel (LeWM)**, a joint-embedding predictive architecture (JEPA), and controlled dynamical systems.
 
-![Two simulated Reacher trajectories. Their earlier camera frames differ, their current frames are identical, and the last column shows the next observation.](figures/paired-motion.png)
+[**English research notebook**](LeWorldModel_showcase.ipynb) · [Chinese research notebook](LeWorldModel_lab.ipynb) · [Experiment log](LeWorldModel_experiment_log.ipynb)
 
-*Each row follows one motion. In the third column the images are pixel-identical, but the shoulder angular velocities differ. Both arms receive the same commands. The predictor can distinguish them only from the earlier images.*
+## Two motions that share a pose
 
-Across 64 pairs from 32 source trajectories, the frozen model predicted five steps from the initial three images and known actions. At each step, subtracting one branch’s encoding from the other gave a 192-dimensional difference vector for comparison with the model’s prediction. [Paired-motion design](research/reacher_motion_protocol.md) · [Rollout protocol](research/reacher_rollout_protocol.md)
+![Two Reacher motions arriving at the same pose with different velocities.](figures/paired-motion.png)
 
-![Left: how closely joint-angle and visual-code differences retain their initial direction. Right: how well the model predicts the visual-code difference with initial or refreshed observations.](figures/latent-evolution.png)
+The third column shows two pixel-identical images. The simulated arms have different angular velocities, but receive the same motor commands before and after they meet. A predictor receiving only the current image and actions cannot distinguish their futures. Earlier observations give it a chance to do so.
 
-*Left.* Between 0.2 and 1.0 s, the direction of the joint-angle difference barely changed (pooled cosine 0.998). The visual-code difference turned (0.111). A separate rendering check found that moving the same joint offset to another pose also changed which pixels responded.
+Using the frozen official model, I follow 64 such pairs over five prediction steps (one second), beginning with three real observations and then feeding the model its own predicted embeddings.
 
-*Right.* At one second, the open-loop predictor reduced the pooled squared error on the difference by **90.7%** relative to predicting identical futures. In 14 of 64 pairs it did no better than that baseline. The score reflects both the size and direction of that difference. It can remain high when the two predictions drift together. The test covers one Reacher checkpoint, camera and motion intervention.
+![Left: evolution of the joint-angle and observed latent differences. Right: prediction of the difference over five steps.](figures/latent-evolution.png)
 
-## Does training with history change the frame encoder?
+- **Left:** The joint-angle difference stays almost aligned with its initial direction (cosine 0.998), while the corresponding visual embedding difference changes direction (0.111). A separate rendering experiment shows that the same joint offset affects different pixels at different poses.
+- **Right:** At one second, the free-running predictor reduces the squared error of the latent difference by 90.7%, relative to predicting identical futures. This is a pooled difference score, not a measure of overall prediction accuracy; 14 of the 64 pairs do not beat the baseline.
 
-In the oscillator images, both position and velocity are visible, but the encoder can retain only one scalar. With a 60° rotation per step, energy is easier to predict linearly from one reading. With two successive readings, position has the lower prediction error. With an encoder trained on unlabelled images, extending history from one frame to two shifted the learned feature from energy towards signed phase information in **two of four** matched initialisations. One of the other seeds produced a threefold angular pattern under both histories. [Oscillator experiment](capacity/pixel_protocol.md) · [Angular analysis](capacity/pixel_symmetry_protocol.md)
+The most interesting observation is that the model can follow how two motions diverge even as its predictions of their common trajectory drift. This is one way to look at the temporal evolution of learned representations, rather than simply comparing aggregate prediction errors.
 
-The effect was harder to establish in Reacher. With frozen encodings, three 16-coordinate frames gave a linear predictor higher error than one 48-coordinate frame on the same next-frame target. In a separate 200-update adaptation of the encoder’s final feed-forward block, three-frame training gave no clear advantage over one-frame training when reading joint angles from a single image. [Capacity comparison](research/reacher_protocol.md) · [Paired adaptation](research/reacher_adapt_protocol.md)
+## How the question developed
 
-## Evidence and reproduction
+| Stage | Question and observation |
+| --- | --- |
+| **1. Understand the published model** | Reproduce official inference, verify a training update, and reconstruct the TwoRoom position probe on a separate local project split (correlation 0.99548, paper 0.996; different sample). Removing past images worsens average next-embedding prediction, without a clear wrist-angle benefit. |
+| **2. Explore feature selection through dynamics** | In a controlled oscillator, history reverses the preference between position and energy for linear self-prediction. Two of four paired scalar encoders trained on pixels show a related change from energy-like to signed phase representations. Other initialisations learn different features, including an unexpected third angular harmonic. |
+| **3. Connect time and capacity** | Two independent oscillators illustrate how observability depends on dynamics. A feature that helps predict the physical state need not be easy to predict in its own latent space. In the official visual model, three 16-dimensional frames do not match a single 48-dimensional frame on a common target, and short encoder adaptation gives no clear single-frame angle-readout advantage from longer history. |
+| **4. Follow latent dynamics** | Construct matched robot motions with the same current image and actions, then isolate the evolution of their difference from the error in their common motion. This is the paired-motion experiment shown above. |
 
-A small reconstruction of the published TwoRoom position probe gave a held-out correlation of 0.99548 (paper 0.996, different sample). The oscillator and paired-motion studies are project experiments. [Paper](https://arxiv.org/abs/2603.19312) · [Reconstruction protocol](baseline/official_protocol.md)
+## What this project establishes — and what it does not
 
-| Entry | Contents |
-|---|---|
-| [English showcase](LeWorldModel_showcase.ipynb) | Executable analysis and saved figures. |
-| [中文研究探索 Notebook](LeWorldModel_lab.ipynb) · [HTML file](LeWorldModel_lab.html) | Research reasoning, physical intuition and counterexamples. |
-| [中文实验工作记录](LeWorldModel_experiment_log.ipynb) · [V2.0 HTML](https://github.com/edwardwwwy/lewm-history-representation/releases/download/v2.0.0/experiment-log-zh.html) | Chronological protocols, data sources, seeds and training commands. |
+The controlled experiments show that the amount of history available during training can influence which features a network learns. The frozen-model experiments show that earlier motion can continue to affect predicted embeddings after real observations are no longer supplied. They do **not** establish that history always compensates for reduced latent capacity, that the official model explicitly represents velocity, or that the interventions improve planning or control.
 
-To run locally, restore the V2.0 package with Git and activate a Python 3.13 virtual environment in the project root. The package supplies the pinned checkpoint and model definition. [Recovery package](https://github.com/edwardwwwy/lewm-history-representation/releases/download/v2.0.0/lewm-v2.0-final-recovery.zip) · [Restore instructions](archive/versions.md)
+The project is an exploration of predictive representations, not a new model architecture or performance benchmark. The [English notebook](LeWorldModel_showcase.ipynb) presents representative experiments, while the [Chinese research notebook](LeWorldModel_lab.ipynb) develops the reasoning and counterexamples in more depth.
 
-```sh
-python -m pip install -r stage1/requirements.txt
-python -m jupyterlab LeWorldModel_showcase.ipynb
-```
+## Notebooks and reproducibility
 
-All three notebooks ran in a clean CPU environment. The oscillator training was also repeated from random initialisation. Visual adaptation results were checked from saved weights. [Verification record](research/verification.md) · [Reproduction routes](research/reproduce.md) · [Checkpoint and data provenance](stage1/data/SOURCES.md)
+| File | Purpose |
+| --- | --- |
+| [English research notebook](LeWorldModel_showcase.ipynb) | A concise, executable presentation of the research question and representative results. |
+| [中文研究探索](LeWorldModel_lab.ipynb) | The full research narrative, physical intuition and key experiments. |
+| [中文实验工作记录](LeWorldModel_experiment_log.ipynb) | Chronological methods, derivations, controls, training settings, results and rerun commands. |
 
-**Attribution.** The LeWorldModel authors supplied the model, pretrained weights and source recordings. The student set the research direction and reviewed each stage. AI assistance contributed to experimental design, code, execution, analysis and writing. [Official implementation](https://github.com/lucas-maes/le-wm)
+The notebooks include saved outputs. All three were verified in a clean CPU environment for the V2.0 release; the controlled oscillator training was also repeated from random initialisation. Visual adaptation was evaluated from saved weights. Full pretraining of the published LeWM model was not repeated.
+
+- [V2.0 release and recovery package](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v2.0.0)
+- [Reproduction instructions](research/reproduce.md) · [Verification](research/verification.md) · [Data and checkpoint provenance](stage1/data/SOURCES.md)
+
+## References and attribution
+
+- [LeWorldModel paper](https://arxiv.org/abs/2603.19312) and [official implementation](https://github.com/lucas-maes/le-wm): original architecture, pretrained weights and source recordings.
+- [Oscillator study](capacity/README.md), [paired motion](research/reacher_motion_protocol.md) and [latent rollout](research/reacher_rollout_protocol.md): experimental methods developed for this project.
+
+The student directed the research questions and reviewed the stages of the project. AI assistance contributed to experimental design, code, execution, analysis and drafting.
