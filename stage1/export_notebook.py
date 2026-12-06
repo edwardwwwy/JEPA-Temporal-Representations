@@ -75,7 +75,7 @@ def main():
         blocks.insert(1, '<nav class="contents" aria-label="实验目录">' + " ".join(sections) + "</nav>")
     page = ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>LeWorldModel 实验记录 · 视觉历史与腕关节运动</title>'
+            '<title>世界模型实验记录 · 视觉历史与动作选择</title>'
             f'<style>{STYLE}</style></head><body><main>{"".join(blocks)}</main></body></html>')
     DESTINATION.parent.mkdir(parents=True, exist_ok=True)
     DESTINATION.write_text(page, encoding="utf-8")

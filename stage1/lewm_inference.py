@@ -36,6 +36,11 @@ def load_model(weights=None):
     with Path(weights).open("rb") as file:
         if hashlib.file_digest(file, "sha256").hexdigest() != WEIGHT_SHA:
             raise ValueError("Expected the published Reacher checkpoint at the pinned revision.")
+    return load_lewm_tiny(weights)
+
+
+def load_lewm_tiny(weights):
+    """Load the shared 3-slot architecture after the caller verifies its checkpoint."""
     wrapper, layers = load_official_modules()
     config = ViTConfig(image_size=224, patch_size=14, hidden_size=192, num_hidden_layers=12,
                        num_attention_heads=3, intermediate_size=768)
@@ -51,7 +56,7 @@ def load_model(weights=None):
     state = torch.load(weights, map_location="cpu", weights_only=True)
     model.load_state_dict(state, strict=True)
     if len(state) != 303:
-        raise ValueError("Unexpected Reacher checkpoint inventory.")
+        raise ValueError("Unexpected LeWM checkpoint inventory.")
     torch.set_num_threads(min(4, torch.get_num_threads()))
     return model.eval()
 

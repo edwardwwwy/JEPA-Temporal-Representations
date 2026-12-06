@@ -1,0 +1,87 @@
+{
+  "world": "reacher_close",
+  "physical_unit": "m",
+  "n_episodes": 32,
+  "n_windows": 128,
+  "action_choices": {
+    "real": {
+      "correct": 247,
+      "wrong": 9,
+      "tied": 0
+    },
+    "repeated": {
+      "correct": 242,
+      "wrong": 14,
+      "tied": 0
+    }
+  },
+  "episode_means": {
+    "separation": 0.010930475667165226,
+    "blind_regret": 0.005465237833582613,
+    "goal_cross_mse": 0.07250490936892852,
+    "target_contrast_energy": 0.01812622734223213,
+    "oracle_regret": 0.0,
+    "real_total": 0.006486671448026161,
+    "real_center": 0.006185019176843522,
+    "real_contrast": 0.0003016522711826389,
+    "real_regret": 0.00013225673864607337,
+    "real_regret_a": 8.530580772273863e-05,
+    "real_regret_b": 0.0001792076695694081,
+    "real_wrong_a": 0.0234375,
+    "real_wrong_b": 0.046875,
+    "repeated_total": 0.00932688546056273,
+    "repeated_center": 0.00896384923603493,
+    "repeated_contrast": 0.0003630362245278016,
+    "repeated_regret": 0.00024308600357898544,
+    "repeated_regret_a": 0.00021071199657307068,
+    "repeated_regret_b": 0.0002754600105849002,
+    "repeated_wrong_a": 0.0390625,
+    "repeated_wrong_b": 0.0703125,
+    "delta_total": 0.0028402140125365705,
+    "delta_center": 0.0027788300591914073,
+    "delta_contrast": 6.138395334516269e-05,
+    "delta_regret": 0.00011082926493291207
+  },
+  "repeated_minus_real": {
+    "total": {
+      "mean": 0.0028402140125365705,
+      "real_lower_episodes": 29,
+      "repeated_lower_episodes": 3,
+      "tied_episodes": 0,
+      "paired_episode_bootstrap_95": [
+        0.002095619211098855,
+        0.0036173570125819883
+      ]
+    },
+    "center": {
+      "mean": 0.0027788300591914073,
+      "real_lower_episodes": 29,
+      "repeated_lower_episodes": 3,
+      "tied_episodes": 0,
+      "paired_episode_bootstrap_95": [
+        0.002053483009309052,
+        0.003538522557235314
+      ]
+    },
+    "contrast": {
+      "mean": 6.138395334516269e-05,
+      "real_lower_episodes": 26,
+      "repeated_lower_episodes": 6,
+      "tied_episodes": 0,
+      "paired_episode_bootstrap_95": [
+        3.1287223990760775e-05,
+        9.706778449953902e-05
+      ]
+    },
+    "regret": {
+      "mean": 0.00011082926493291207,
+      "real_lower_episodes": 6,
+      "repeated_lower_episodes": 2,
+      "tied_episodes": 24,
+      "paired_episode_bootstrap_95": [
+        -1.0271219088515376e-05,
+        0.0002528486658461245
+      ]
+    }
+  }
+}

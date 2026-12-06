@@ -1,0 +1,100 @@
+{
+  "world": "tworoom",
+  "physical_unit": "px",
+  "n_episodes": 32,
+  "n_windows": 128,
+  "action_choices": {
+    "real": {
+      "correct": 256,
+      "wrong": 0,
+      "tied": 0
+    },
+    "repeated": {
+      "correct": 255,
+      "wrong": 1,
+      "tied": 0
+    },
+    "single": {
+      "correct": 256,
+      "wrong": 0,
+      "tied": 0
+    }
+  },
+  "episode_means": {
+    "separation": 20.23830608502548,
+    "blind_regret": 10.11915304251274,
+    "goal_cross_mse": 1.6352383364664131,
+    "target_contrast_energy": 0.4088095841166033,
+    "oracle_regret": 0.0,
+    "real_total": 0.06803179625797942,
+    "real_center": 0.049160820397933076,
+    "real_contrast": 0.01887097586004634,
+    "real_regret": 0.0,
+    "real_regret_a": 0.0,
+    "real_regret_b": 0.0,
+    "real_wrong_a": 0.0,
+    "real_wrong_b": 0.0,
+    "repeated_total": 0.06807290661077976,
+    "repeated_center": 0.04929335887279813,
+    "repeated_contrast": 0.018779547737981635,
+    "repeated_regret": 0.019002992000931886,
+    "repeated_regret_a": 0.0,
+    "repeated_regret_b": 0.03800598400186377,
+    "repeated_wrong_a": 0.0,
+    "repeated_wrong_b": 0.0078125,
+    "single_total": 0.06496661300651722,
+    "single_center": 0.04748202919115401,
+    "single_contrast": 0.017484583815363212,
+    "single_regret": 0.0,
+    "single_regret_a": 0.0,
+    "single_regret_b": 0.0,
+    "single_wrong_a": 0.0,
+    "single_wrong_b": 0.0,
+    "delta_total": 4.111035280033974e-05,
+    "delta_center": 0.00013253847486504656,
+    "delta_contrast": -9.142812206470638e-05,
+    "delta_regret": 0.019002992000931886
+  },
+  "repeated_minus_real": {
+    "total": {
+      "mean": 4.111035280033974e-05,
+      "real_lower_episodes": 22,
+      "repeated_lower_episodes": 10,
+      "tied_episodes": 0,
+      "paired_episode_bootstrap_95": [
+        -0.009300913978305748,
+        0.00647976554323154
+      ]
+    },
+    "center": {
+      "mean": 0.00013253847486504656,
+      "real_lower_episodes": 21,
+      "repeated_lower_episodes": 11,
+      "tied_episodes": 0,
+      "paired_episode_bootstrap_95": [
+        -0.004727891591581777,
+        0.0035446423266460637
+      ]
+    },
+    "contrast": {
+      "mean": -9.142812206470638e-05,
+      "real_lower_episodes": 22,
+      "repeated_lower_episodes": 10,
+      "tied_episodes": 0,
+      "paired_episode_bootstrap_95": [
+        -0.004551423071300972,
+        0.002976374196333663
+      ]
+    },
+    "regret": {
+      "mean": 0.019002992000931886,
+      "real_lower_episodes": 1,
+      "repeated_lower_episodes": 0,
+      "tied_episodes": 31,
+      "paired_episode_bootstrap_95": [
+        0.0,
+        0.057008976002795655
+      ]
+    }
+  }
+}
