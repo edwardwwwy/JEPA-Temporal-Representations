@@ -1,0 +1,61 @@
+{
+  "test_episodes": 32,
+  "windows_per_episode": 38,
+  "ridge_alpha": 0.0001,
+  "validation_losses": {
+    "1.0": 0.049808365916341045,
+    "0.1": 0.0030110569315313137,
+    "0.01": 0.0006621677147224356,
+    "0.001": 0.00032970844299612764,
+    "0.0001": 0.0002392293717623968
+  },
+  "two_single_window_max_abs_errors": {
+    "true3": 1.6689300537109375e-06,
+    "repeat": 1.1920928955078125e-06
+  },
+  "retained_pca_variance": {
+    "16": 0.36052387455311796,
+    "48": 0.7856890035638231,
+    "192": 1.0
+  },
+  "decoded_observed_future_mae_deg": 0.6266888386936711,
+  "oracle_hold_current_angle_mae_deg": 9.654339392320342,
+  "scores": [
+    {
+      "dimension": 16,
+      "history": "true3",
+      "latent_mse": 0.6627619545817884,
+      "angle_mae_deg": 34.957462870454066
+    },
+    {
+      "dimension": 16,
+      "history": "repeat",
+      "latent_mse": 0.6726490489966431,
+      "angle_mae_deg": 36.18026170238984
+    },
+    {
+      "dimension": 48,
+      "history": "true3",
+      "latent_mse": 0.15849771976958216,
+      "angle_mae_deg": 7.657460171149127
+    },
+    {
+      "dimension": 48,
+      "history": "repeat",
+      "latent_mse": 0.1660785049097938,
+      "angle_mae_deg": 8.211562067443472
+    },
+    {
+      "dimension": 192,
+      "history": "true3",
+      "latent_mse": 0.006615639597013901,
+      "angle_mae_deg": 1.4824480389963448
+    },
+    {
+      "dimension": 192,
+      "history": "repeat",
+      "latent_mse": 0.009540029755144622,
+      "angle_mae_deg": 1.6063296784089545
+    }
+  ]
+}
