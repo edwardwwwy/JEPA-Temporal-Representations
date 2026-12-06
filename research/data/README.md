@@ -41,3 +41,22 @@ python -m pip install --no-deps dm-control==1.0.34
 python -m research.reacher_motion_pairs --output local_inputs/reacher-motion-rebuild/pairs.npz
 python -m research.reacher_motion_score --data local_inputs/reacher-motion-rebuild/pairs.npz --output local_inputs/reacher-motion-rebuild
 ```
+
+## 从同一个姿态继续五步
+
+`reacher_motion_paths.npz` 沿用第 10 节全部 64 对。时间轴按原动作步 −10、−5、0、5、10、15、20、25 排列，对应 −0.4 至 +1.0 秒。`z` 为 (64,2,8,192)，`qpos`、`qvel` 和 `fingertip_xy` 均为 (64,2,8,2)，依次使用 rad、rad/s 和米。`controls` 为 (64,7,5,2)，同一对共用七块未标准化的双电机动作。`example_rgb` 保存来源 169、原步 65 的两支完整画面。全部 512 个未干预的事实回放帧相对作者录像的最大角度、角速度误差分别小于 1.34×10⁻¹⁵ rad、2.67×10⁻¹⁵ rad/s，平均 RGB 绝对误差为 0.0601/255。重叠四帧在同机重编码，最大绝对差为零。
+
+`reacher_pose_offsets.npz` 只用于事后静态对照。`gap_z` 为 (64,2,2,192)，中间两个轴依次为早/晚姿态中点、早/晚关节角差。`center_q` 与 `offset_q` 保存用于渲染的角度，`example_fixed_early_rgb` 保留首例在早晚两个中点上施加同一早期角差的两对图。`rgb_early_offset_moments` 的三列为每个窗口两幅有符号像素差图的内积、早期平方和、晚期平方和。沿用第 10 节的权重、相机与仿真依赖。研究分支默认读取这些归档；要从官方轨迹前缀和已归档的第 10 节起点重建，可运行：
+
+```sh
+python -m research.reacher_motion_paths --output local_inputs/trajectory-review/paths.npz
+python -m research.reacher_motion_rollout --data local_inputs/trajectory-review/paths.npz --output local_inputs/trajectory-review
+python -m research.reacher_pose_offsets --paths local_inputs/trajectory-review/paths.npz --output local_inputs/trajectory-review/offsets.npz
+```
+
+自由递推按官方 PyPI 0.1.1 包中 Reacher 的三槽窗口逐次推进。评分脚本还将第一对的原始 RGB 和动作直接交给官方 `model.rollout` 比较全部五步。多步预测只使用每对最初的三帧，逐步补观测条件在每一步仅看到目标之前的新图。[官方包](https://pypi.org/project/stable-worldmodel/0.1.1/) · [评分代码](../reacher_motion_rollout.py) · [预定比较与事后检查](../reacher_rollout_protocol.md)
+
+| 第 11 节归档 | 本机重建 SHA-256 |
+|---|---|
+| `reacher_motion_paths.npz` | `b1b19189e96d92e53383c0e4d6e3ea893e2df92b31ae9a262344e39c5db139cc` |
+| `reacher_pose_offsets.npz` | `9983c50a2a911ba067bea9fc55e2085bd2bc8fd463e2159bee9b0aea8da369e7` |

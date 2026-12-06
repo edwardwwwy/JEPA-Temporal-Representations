@@ -1,0 +1,292 @@
+{
+  "pairs": 64,
+  "episodes": 32,
+  "bootstrap_seed": 61207,
+  "bootstrap_resamples": 10000,
+  "curves": {
+    "open_loop": [
+      {
+        "horizon": 1,
+        "seconds": 0.2,
+        "gap_gain": 0.867315446601147,
+        "episode_bootstrap_95": [
+          0.8381600965718465,
+          0.8906741341162671
+        ],
+        "target_gap_rms": 0.06190564667816858,
+        "predicted_gap_rms": 0.05242421073038955,
+        "norm_ratio": 0.8468405314127392,
+        "cosine": 0.9355092685521893,
+        "branch_mse": 0.006819575222813155,
+        "midpoint_mse": 0.006692453167768595
+      },
+      {
+        "horizon": 2,
+        "seconds": 0.4,
+        "gap_gain": 0.9134928468222181,
+        "episode_bootstrap_95": [
+          0.894468274189925,
+          0.931091795562312
+        ],
+        "target_gap_rms": 0.07835608464198336,
+        "predicted_gap_rms": 0.06896069179685664,
+        "norm_ratio": 0.8800936406144437,
+        "cosine": 0.9590216229114403,
+        "branch_mse": 0.01049026027653438,
+        "midpoint_mse": 0.010357478803476776
+      },
+      {
+        "horizon": 3,
+        "seconds": 0.6,
+        "gap_gain": 0.9085244078790449,
+        "episode_bootstrap_95": [
+          0.8897137577191822,
+          0.9215467686647635
+        ],
+        "target_gap_rms": 0.08356843773327526,
+        "predicted_gap_rms": 0.07246001647359682,
+        "norm_ratio": 0.8670739628383014,
+        "cosine": 0.957439466568779,
+        "branch_mse": 0.013420890269086714,
+        "midpoint_mse": 0.013261181116727992
+      },
+      {
+        "horizon": 4,
+        "seconds": 0.8,
+        "gap_gain": 0.90207188652431,
+        "episode_bootstrap_95": [
+          0.8769794734475468,
+          0.9256620712621856
+        ],
+        "target_gap_rms": 0.0862593178377492,
+        "predicted_gap_rms": 0.07463917200975011,
+        "norm_ratio": 0.8652882248633569,
+        "cosine": 0.9538992622210809,
+        "branch_mse": 0.015325722809091965,
+        "midpoint_mse": 0.0151435601171777
+      },
+      {
+        "horizon": 5,
+        "seconds": 1.0,
+        "gap_gain": 0.9065973834685807,
+        "episode_bootstrap_95": [
+          0.890187499709414,
+          0.9210416689821795
+        ],
+        "target_gap_rms": 0.08354714305223342,
+        "predicted_gap_rms": 0.07444503214099706,
+        "norm_ratio": 0.891054193133262,
+        "cosine": 0.954248895114407,
+        "branch_mse": 0.01801239710395951,
+        "midpoint_mse": 0.017849406616660703
+      }
+    ],
+    "observed_context": [
+      {
+        "horizon": 1,
+        "seconds": 0.2,
+        "gap_gain": 0.867315446601147,
+        "episode_bootstrap_95": [
+          0.8381600965718465,
+          0.8906741341162671
+        ],
+        "target_gap_rms": 0.06190564667816858,
+        "predicted_gap_rms": 0.05242421073038955,
+        "norm_ratio": 0.8468405314127392,
+        "cosine": 0.9355092685521893,
+        "branch_mse": 0.006819575222813155,
+        "midpoint_mse": 0.006692453167768595
+      },
+      {
+        "horizon": 2,
+        "seconds": 0.4,
+        "gap_gain": 0.9153869435723876,
+        "episode_bootstrap_95": [
+          0.8809796182084615,
+          0.9392166560285328
+        ],
+        "target_gap_rms": 0.07835608464198336,
+        "predicted_gap_rms": 0.0782980176133421,
+        "norm_ratio": 0.9992589340201647,
+        "cosine": 0.9576623713993644,
+        "branch_mse": 0.0066739873853726575,
+        "midpoint_mse": 0.006544113197404924
+      },
+      {
+        "horizon": 3,
+        "seconds": 0.6,
+        "gap_gain": 0.9224470989865243,
+        "episode_bootstrap_95": [
+          0.883978351616822,
+          0.9497363065465065
+        ],
+        "target_gap_rms": 0.08356843773327526,
+        "predicted_gap_rms": 0.08140826931242302,
+        "norm_ratio": 0.974150905779203,
+        "cosine": 0.9605375692383403,
+        "branch_mse": 0.007116463997783506,
+        "midpoint_mse": 0.00698106276345813
+      },
+      {
+        "horizon": 4,
+        "seconds": 0.8,
+        "gap_gain": 0.9087695034218625,
+        "episode_bootstrap_95": [
+          0.8830770343889457,
+          0.9316239959071976
+        ],
+        "target_gap_rms": 0.0862593178377492,
+        "predicted_gap_rms": 0.08476627775386296,
+        "norm_ratio": 0.9826912602451296,
+        "cosine": 0.9537337372454328,
+        "branch_mse": 0.006869217086800306,
+        "midpoint_mse": 0.006699513084022044
+      },
+      {
+        "horizon": 5,
+        "seconds": 1.0,
+        "gap_gain": 0.9334485334196729,
+        "episode_bootstrap_95": [
+          0.9170448549645851,
+          0.9480458520911579
+        ],
+        "target_gap_rms": 0.08354714305223342,
+        "predicted_gap_rms": 0.0852523047744979,
+        "norm_ratio": 1.0204095754800186,
+        "cosine": 0.967593936102598,
+        "branch_mse": 0.006643211130197966,
+        "midpoint_mse": 0.006527076739415354
+      }
+    ]
+  },
+  "endpoint_open_minus_observed": {
+    "estimate": -0.02685114995109228,
+    "episode_bootstrap_95": [
+      -0.04877824742585738,
+      -0.006568838256819906
+    ]
+  },
+  "physical": [
+    {
+      "seconds": -0.4,
+      "shoulder_wrist_abs_angle_gap_deg": [
+        22.75230761981893,
+        5.396895872597788
+      ],
+      "shoulder_wrist_abs_velocity_gap_rad_s": [
+        4.0,
+        0.0
+      ],
+      "mean_fingertip_gap_mm": 84.44217597497358,
+      "true_latent_gap_rms": 0.9195251677377863,
+      "angle_gap_cosine_to_first_future": -0.9139402897060581,
+      "latent_gap_cosine_to_first_future": -0.1785982495826664
+    },
+    {
+      "seconds": -0.2,
+      "shoulder_wrist_abs_angle_gap_deg": [
+        4.064621555951154,
+        1.170695176997757
+      ],
+      "shoulder_wrist_abs_velocity_gap_rad_s": [
+        0.7171516344369835,
+        0.19070269510259358
+      ],
+      "mean_fingertip_gap_mm": 17.074239398100303,
+      "true_latent_gap_rms": 0.2128014337293057,
+      "angle_gap_cosine_to_first_future": -0.9817118716451999,
+      "latent_gap_cosine_to_first_future": -0.3841073791303303
+    },
+    {
+      "seconds": 0.0,
+      "shoulder_wrist_abs_angle_gap_deg": [
+        0.0,
+        0.0
+      ],
+      "shoulder_wrist_abs_velocity_gap_rad_s": [
+        0.1770467441525323,
+        0.058376570979063507
+      ],
+      "mean_fingertip_gap_mm": 0.0,
+      "true_latent_gap_rms": 0.0,
+      "angle_gap_cosine_to_first_future": null,
+      "latent_gap_cosine_to_first_future": null
+    },
+    {
+      "seconds": 0.2,
+      "shoulder_wrist_abs_angle_gap_deg": [
+        1.047884985831948,
+        0.29291914257902635
+      ],
+      "shoulder_wrist_abs_velocity_gap_rad_s": [
+        0.04638194734880163,
+        0.013548721199939745
+      ],
+      "mean_fingertip_gap_mm": 4.439050852076745,
+      "true_latent_gap_rms": 0.061905646678168585,
+      "angle_gap_cosine_to_first_future": 1.0,
+      "latent_gap_cosine_to_first_future": 0.9999999999999999
+    },
+    {
+      "seconds": 0.4,
+      "shoulder_wrist_abs_angle_gap_deg": [
+        1.325303029503254,
+        0.3720690464119204
+      ],
+      "shoulder_wrist_abs_velocity_gap_rad_s": [
+        0.01218104292101664,
+        0.00435805972531145
+      ],
+      "mean_fingertip_gap_mm": 5.614792471468536,
+      "true_latent_gap_rms": 0.07835608464198338,
+      "angle_gap_cosine_to_first_future": 0.999071801532364,
+      "latent_gap_cosine_to_first_future": 0.6514039384607985
+    },
+    {
+      "seconds": 0.6,
+      "shoulder_wrist_abs_angle_gap_deg": [
+        1.4034864111140748,
+        0.3928605825142979
+      ],
+      "shoulder_wrist_abs_velocity_gap_rad_s": [
+        0.004448413823938966,
+        0.0017215177926402465
+      ],
+      "mean_fingertip_gap_mm": 5.889485200624884,
+      "true_latent_gap_rms": 0.08356843773327526,
+      "angle_gap_cosine_to_first_future": 0.9983498759877399,
+      "latent_gap_cosine_to_first_future": 0.39997118597744113
+    },
+    {
+      "seconds": 0.8,
+      "shoulder_wrist_abs_angle_gap_deg": [
+        1.4245195001217268,
+        0.39806570372369576
+      ],
+      "shoulder_wrist_abs_velocity_gap_rad_s": [
+        0.001710291358941668,
+        0.001681907749642884
+      ],
+      "mean_fingertip_gap_mm": 5.936140917581129,
+      "true_latent_gap_rms": 0.0862593178377492,
+      "angle_gap_cosine_to_first_future": 0.997940992799965,
+      "latent_gap_cosine_to_first_future": 0.21753949865711966
+    },
+    {
+      "seconds": 1.0,
+      "shoulder_wrist_abs_angle_gap_deg": [
+        1.4324164223702622,
+        0.3998593364485703
+      ],
+      "shoulder_wrist_abs_velocity_gap_rad_s": [
+        0.0018096613341426842,
+        0.001748437681347232
+      ],
+      "mean_fingertip_gap_mm": 5.959670853884196,
+      "true_latent_gap_rms": 0.08354714305223342,
+      "angle_gap_cosine_to_first_future": 0.9978451226684031,
+      "latent_gap_cosine_to_first_future": 0.11135724596210475
+    }
+  ],
+  "first_pair_official_rollout_max_abs": 0.0
+}

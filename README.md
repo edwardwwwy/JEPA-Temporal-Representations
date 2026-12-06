@@ -10,6 +10,7 @@
 - **只给一个数，编码器存什么？** 第 3–8 节从位置与能量的手算例子走到像素训练。不同的初值有时选了完全不同的物理量，两个振子还让预测目标和动力学的影响显现出来。[单振子](LeWorldModel_lab.html#section-3) · [双振子](LeWorldModel_lab.html#section-6)
 - **带回真实视觉模型**。第 9 节比较三帧窄编码与一帧宽编码，再配对微调视觉骨干。真实历史改善部分预测，但没有追平宽单帧；额外训练历史对单帧姿态读出的影响也很小。[容量与历史](LeWorldModel_lab.html#section-9)
 - **经过同一姿态，未来还会不同吗？** 第 10 节让两条模拟轨迹共享当前画面和全部动作。64 对轨迹里，过去画面让官方模型预测两支未来编码差的平方误差下降 86.7%（按 32 条来源轨迹重采样，95% 区间 83.8%–89.1%）。未来肩角平均仅差 1.05°。普通单支 MSE 改善中，区分两支贡献约 18%，预测共同中点贡献约 82%。这是特定配对上冻结模型对历史的利用。 [相机画面与配对评分](LeWorldModel_lab.html#section-10) · [事先写定的对照](research/reacher_motion_protocol.md)
+- **同一物理差别怎样沿时间传播？** 第 11 节再跟踪五步。关节角的偏移几乎沿原方向，表达这一偏移的视觉编码方向却随着姿态改变。把完全相同的角度偏移移到另一姿态，输入像素的差图也会变化。冻结模型在 1 秒后仍能跟踪两支的差别，同时在它们共同的去向上积累误差。[五步轨迹与静态相机对照](LeWorldModel_lab.html#section-11) · [完整多步结果](research/results/reacher_motion_rollout.json)
 
 ## 亲自复算
 
@@ -20,10 +21,11 @@ python -m pip install -r stage1/requirements.txt
 python -m jupyterlab LeWorldModel_lab.ipynb
 ```
 
-第 10 节可以直接用随附的配对、官方权重与以下命令重算，结果写到个人目录。从实录重新生成模拟轨迹的步骤见[数据说明](research/data/README.md)。
+第 10–11 节可以直接用随附的配对、官方权重与以下命令重算，结果写到个人目录。从实录重新生成模拟轨迹的步骤见[数据说明](research/data/README.md)。
 
 ```sh
 python -m research.reacher_motion_score --output local_inputs/reacher-motion-review
+python -m research.reacher_motion_rollout --output local_inputs/reacher-motion-review
 ```
 
 第 9 节的下列两条命令分别重算冻结编码的线性读出和原版预测器评估。仓库已包含带有帧步号、实测动作和物理真值的逐帧嵌入，额外产物写入 `local_inputs/`。[原图重建与归档校验值](research/data/README.md)
