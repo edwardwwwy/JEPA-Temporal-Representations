@@ -1,4 +1,4 @@
-# Temporal Representations in World Models
+# Observation History and Latent Dynamics in World Models
 
 **Exploring the influence of temporal context on learned features and motion in latent space.**
 
