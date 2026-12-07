@@ -2,7 +2,7 @@
 
 **An exploration of representation learning through time and dynamics, using LeWorldModel (JEPA).**
 
-[**English research notebook**](Notebook/EN_Showcase.ipynb) · [中文研究笔记](Notebook/CN_Exploration.ipynb)
+[**English research notebook**](Notebook/EN_Showcase.ipynb) · [Official release 1.0](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v1.0.0)
 
 ## Motivation
 
@@ -63,6 +63,6 @@ The experiments suggest that the usefulness of history depends on both the dynam
 
 ## Project materials
 
-[中文实验记录](Notebook/CN_Log.ipynb) · [Reproduction](research/reproduce.md) · [V2.0 release and recovery package](https://github.com/edwardwwwy/lewm-history-representation/releases/tag/v2.0.0)
+[Reproduction](research/reproduce.md) · [Download the 1.0 recovery package](https://github.com/edwardwwwy/lewm-history-representation/releases/download/v1.0.0/lewm-1.0-recovery.zip)
 
 Student-directed undergraduate research and learning project. Experimental design, implementation, analysis and writing used AI assistance. The original architecture, pretrained weights and source recordings are from the LeWorldModel authors.
