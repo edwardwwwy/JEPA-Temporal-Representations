@@ -1,68 +1,78 @@
 # Temporal Representations in World Models
 
-**An exploration of representation learning through time and dynamics, using LeWorldModel (JEPA).**
+**An exploration of representation learning through time and dynamics using LeWorldModel (JEPA).**
 
-[**English research notebook**](Notebook/EN_Showcase.ipynb) · [Official release 1.0](https://github.com/edwardwwwy/JEPA-Temporal-Representations/releases/tag/v1.0.0)
+[English research notebook](Notebook/EN_Showcase.ipynb) · [Official release 1.0](https://github.com/edwardwwwy/JEPA-Temporal-Representations/releases/tag/v1.0.0)
 
 ## Motivation
 
-In physics, a moving object's state includes both position and velocity. A single image of a robot arm reveals its pose but may not reveal its velocity. A sequence of images provides additional information about its motion.
+LeWorldModel learns an image representation and an action-conditioned predictor jointly. The predictor uses a history of frame embeddings to forecast a future embedding, rather than reconstructing future images. This temporal prediction mechanism is already part of the published model.
 
-LeWorldModel (LeWM) encodes each image separately and predicts the next embedding from recent observations and motor commands. This inspired an exploration of how history influences the features learned by an encoder and how information about motion propagates through latent predictions.
+The focus of this project is the implication of that mechanism for representation learning. The same physical system can be described by features with very different dynamics: position, velocity, phase or energy, for example. A feature that is hard to predict from one observation may become useful when the predictor can access earlier observations. With a limited representation capacity, changing the prediction history could therefore change **which features the encoder learns**, not just how accurately the predictor uses them.
+
+The project investigates this idea using controlled physical systems, then examines how histories and their associated motion differences are represented in a pretrained visual world model.
 
 ## Research process
 
-- **Understanding LeWorldModel.** Ran the official Reacher checkpoint, checked a training update and reconstructed the published TwoRoom position-readout experiment on a smaller sample. Tested the predictor with and without real visual history.
-- **Studying representation learning in controlled systems.** Compared candidate physical representations of noisy oscillators, then trained small predictive models from images while varying history length, latent dimension, dynamics and prediction objectives.
-- **Returning to the world model.** Compared history and representation dimension in the pretrained model, including short encoder adaptations. Constructed matched robot-arm motions and followed their physical and latent trajectories across multiple prediction steps.
+1. **Understand the published model.** Run the official Reacher checkpoint and verify the gradient path. Reconstruct the TwoRoom position-readout experiment on a small local split (mean Pearson correlation 0.99548, against 0.996 in the paper). Establish a frozen-model history-ablation baseline. This is a partial reproduction, not a full pretraining replication.
+2. **Study how a representation forms.** Use noisy oscillators to compare the predictability of candidate features, then train small JEPA-style models from pixels under matched conditions. Vary temporal context, representation width, dynamics and prediction objectives. Evaluate the learned features using physical readouts rather than relying solely on the prediction loss.
+3. **Return to LeWorldModel.** Examine whether history compensates for a narrower visual representation, using both post-training compression and limited encoder adaptation. Since these tests show no clear compensation and actions already predict much of the observed motion, construct matched robot-arm motions to isolate differences attributable to visual history and follow them over time.
 
-## Selected results
+## Representation learning in controlled dynamical systems
 
-Real visual history reduced the mean next-embedding prediction error on Reacher, but the advantage did not clearly carry over to wrist-angle prediction. This motivated a closer look at what history changes in the learned representation.
+![Scalar encodings across the oscillator phase plane under different training histories.](figures/oscillator-representations.png)
 
-### Temporal context and learned features
+*Horizontal and vertical axes are position and velocity; colours show the standardised output of a trained scalar encoder. The predictor receives one frame in the upper row and two in the lower row. Models in each column start from the same initialisation.*
 
-![Learned oscillator encodings under one-frame and two-frame training conditions.](figures/oscillator-representations.png)
+For a noisy oscillator rotating by 60° per step, energy is easier to predict than position from a single observation. A second position observation provides information about motion phase, reversing the ranking for a linear predictor. In pixel-based training, two of four matched one-dimensional models show a corresponding change from energy-like encodings (rings) to signed phase projections (bands). Other initialisations behave differently, including an unexpected threefold angular pattern.
 
-*Each panel shows a scalar encoder's response across an oscillator's position (horizontal axis) and velocity (vertical axis). The predictor receives one frame during training in the top row and two in the bottom row; columns are matched initialisations.*
+Extending the system to two oscillators reveals a further distinction. Classical observability explains why a history of mixed position measurements can distinguish different frequencies. But a representation that allows reconstruction of the physical state need not be the easiest representation to predict in its own latent space. In the different-frequency example, encoding the sum of two positions improves physical-state prediction while worsening self-prediction, compared with encoding one position alone.
 
-In a controlled oscillator that rotates by 60° each step, energy is easier to predict from one observation than position. A second position tells us something about the motion phase, and reverses this ranking for a linear predictor. Energy gains essentially nothing from history in this example. In pixel-based self-supervised training, two of four matched initialisations show a corresponding shift from energy-like encodings (rings) to signed phase projections (bands). Other initialisations learn different features, including an unexpected threefold angular pattern.
+This motivates an important evaluation choice: compare models on a common future target before interpreting lower prediction loss as better use of history. A model might instead have learned a different, more predictable target.
 
-In Reacher, three PCA-compressed 16-dimensional frames did not match one 48-dimensional frame on a common prediction target. Short encoder adaptation also showed no clear single-frame joint-angle readout advantage from longer training history.
+## Experiments in LeWorldModel
 
-### Motion history and latent dynamics
+### Temporal context and visual representation capacity
 
-![Two different Reacher motions meeting at the same pose.](figures/paired-motion.png)
+Using the official frozen Reacher encoder, three 16-dimensional PCA-compressed frames did not match a single 48-dimensional frame when predicting the same full-width future embedding. A short adaptation of the visual encoder also showed no clear single-frame joint-angle readout advantage from a longer training history.
 
-*Two simulated motions have identical camera images at 0 s and receive identical motor commands, but arrive with different velocities. The first two columns show the differing visual histories; the final column shows their actual next observations.*
+These results do not confirm that the learned feature-selection effect in the oscillator transfers to the official visual model. They also show why a more controlled analysis is useful: in ordinary recorded motion, motor commands alone are already highly informative about future angular velocity.
 
-![Physical fingertip paths and projected latent-space paths.](figures/physical-latent-paths.png)
+### Latent dynamics of paired motions
 
-*Left: physical fingertip trajectories for one pair. Right: a two-dimensional projection of their 192-dimensional image embeddings. Solid lines represent encoded simulator observations; dashed lines represent the model's predictions without new images.*
+![Paired Reacher motions with the same current image and different histories.](figures/paired-motion.png)
 
-Across 64 paired motions, LeWorldModel retained much of the distinction between the two trajectories after five prediction steps (one second). The pooled squared error in their latent difference was 90.7% lower than the baseline of predicting identical futures, although 14 pairs did not beat that baseline. At the same time, the overall prediction error increased.
+*Two simulated robot arms receive identical motor commands throughout. They reach the same pose at 0 s with different velocities. The first two columns show the past observations; the last shows the actual next image.*
 
-Across the paired motions, the joint-angle difference remained nearly aligned with its direction at the first future step, whereas the latent difference changed direction as the arm moved. This suggests a distinction between preserving information about past motion and accurately predicting the entire future trajectory. The changing latent direction also reflects changes in the visual observation itself, not necessarily the encoder alone.
+The next experiment isolates the effect of earlier motion in the existing, full-width predictor. Rather than measuring only the overall prediction error, the analysis separates errors in the two motions' common midpoint from errors in the difference between their embeddings.
+
+![Physical fingertip trajectories and latent-space trajectories.](figures/physical-latent-paths.png)
+
+*One representative pair: actual fingertip paths (left); encoded observations and model forecasts in a local two-dimensional latent projection (right). Solid lines show encoded observations and dashed lines show forecasts without new images. The projection is derived from the observed trajectory for display; quantitative evaluation uses all 192 dimensions.*
+
+Across 64 paired motions, the frozen model's five-step forecasts reduced the pooled squared error of the latent difference by 90.7% relative to predicting identical futures, although 14 pairs did not beat this reference. Meanwhile, the ordinary per-trajectory prediction MSE increased from 0.00682 to 0.01801, mostly due to drift in the common midpoint.
+
+The same physical offset can also map to different latent directions as the robot changes pose. A static rendering control shows that this change is already visible in pixel differences, so it cannot be attributed solely to the learned encoder.
+
+Using LeWorldModel’s existing rollout mechanism, the paired analysis reveals that accuracy about the difference between two nearby motions and accuracy about their common trajectory can evolve differently.
+
+## Discussion and future work
+
+The controlled experiments suggest that temporal context, dynamics and the training objective can govern feature selection. The Reacher experiments examine a separate aspect of the problem: how motion differences propagate through an already learned latent model. A convincing link between these two investigations remains open.
+
+A natural extension would be to vary encoder capacity and training history jointly, then evaluate the same paired motions using separate errors for the common trajectory and the motion difference. Other directions include examining these differences across viewpoints, comparing explicit frame histories with recurrent state representations, and testing whether the distinctions retained in latent predictions matter for action selection.
+
+The present work is an undergraduate exploration of predictive representations and latent dynamics, not a new architecture or a claim of improved planning performance.
 
 ## Related work
 
-- **[LeWorldModel](https://arxiv.org/abs/2603.19312)** (Maes et al., 2026) — the model studied here. Its end-to-end learning objective combines next-embedding prediction with regularisation of the representation distribution. [Official implementation](https://github.com/lucas-maes/le-wm).
-- **[I-JEPA](https://arxiv.org/abs/2301.08243)** (Assran et al., 2023) — an earlier approach to self-supervised learning based on predicting image features rather than reconstructing pixels.
-- **[V-JEPA 2](https://arxiv.org/abs/2506.09985)** (Assran et al., 2025) — scales video-based feature prediction and learns an action-conditioned latent world model for robot planning.
-- **[Learning Latent Dynamics for Planning from Pixels (PlaNet)](https://proceedings.mlr.press/v97/hafner19a.html)** (Hafner et al., 2019) — a recurrent latent state-space model for learning dynamics and planning from images under partial observability.
-- **[Predictive Representations of State](https://proceedings.neurips.cc/paper_files/paper/2001/hash/1e4d36177d71bbb3558e43af9577d70e-Abstract.html)** (Littman, Sutton and Singh, 2001) — a conceptual connection to describing the state of a controlled system through predictions of its future observations.
-
-## Discussion and future directions
-
-The experiments suggest that the usefulness of history depends on both the dynamics of the system and the features selected by the training objective. They do not establish a universal relationship between history and representation capacity, or demonstrate a planning advantage.
-
-- **Temporal context and state estimation:** compare frame histories with learned memory or recurrent state representations under partial observability.
-- **Representation learning and capacity:** train visual encoders at different widths, rather than only compressing pretrained representations, and examine which motion-related information is retained.
-- **Geometry of latent dynamics:** study how representations of the same physical perturbation change across poses, viewpoints and longer prediction horizons.
-- **Predictive information and control:** investigate whether preserving distinctions between similar motions helps a world model choose between actions in situations where those distinctions matter.
+- **[LeWorldModel](https://arxiv.org/abs/2603.19312)** (Maes et al., 2026) — the primary model studied here. It already includes latent prediction with temporal context, physical-state probes, embedding-width ablations and analyses of latent trajectories. This project uses its [official implementation](https://github.com/lucas-maes/le-wm).
+- **[I-JEPA](https://arxiv.org/abs/2301.08243)** (Assran et al., 2023) and **[V-JEPA 2](https://arxiv.org/abs/2506.09985)** (Assran et al., 2025) — related approaches to learning representations through image or video feature prediction; V-JEPA 2 also investigates action-conditioned prediction for robot planning.
+- **[Learning Latent Dynamics for Planning from Pixels (PlaNet)](https://proceedings.mlr.press/v97/hafner19a.html)** (Hafner et al., 2019) — latent state-space models for dynamics and planning under partial observability.
+- **[Predictive Representations of State](https://proceedings.neurips.cc/paper_files/paper/2001/hash/1e4d36177d71bbb3558e43af9577d70e-Abstract.html)** (Littman, Sutton and Singh, 2001) — a conceptual connection to representing the state of a controlled system through predictions of future observations.
 
 ## Project materials
 
-[Reproduction](research/reproduce.md) · [Download the 1.0 recovery package](https://github.com/edwardwwwy/JEPA-Temporal-Representations/releases/download/v1.0.0/lewm-1.0-recovery.zip)
+[English research notebook](Notebook/EN_Showcase.ipynb) · [Reproduction guide](research/reproduce.md) · [Download the 1.0 recovery package](https://github.com/edwardwwwy/JEPA-Temporal-Representations/releases/download/v1.0.0/lewm-1.0-recovery.zip)
 
-Student-directed undergraduate research and learning project. Experimental design, implementation, analysis and writing used AI assistance. The original architecture, pretrained weights and source recordings are from the LeWorldModel authors.
+The project uses official model weights and recordings. Experimental design, implementation, analysis and writing used AI assistance under student direction and review. The experiment log records the original conditions, code, negative results and rerun commands.
