@@ -18,10 +18,12 @@ python -m capacity.pixel_jepa --device cpu --output local_inputs/oscillator-chec
 python -m capacity.pixel_evaluation --models local_inputs/oscillator-check/pixel_models.npz --output local_inputs/oscillator-check
 ```
 
-The documentation check resolved 478 local links across 35 files. A browser loaded all three offline pages at 390 and 1,080 pixels, decoded each embedded figure and found no horizontal page overflow. To regenerate the HTML, run and save each Notebook in order, then export its outputs.
+The V2.0 documentation check resolved 478 local links across 35 files. A browser loaded all three offline pages at 390 and 1,080 pixels, decoded each embedded figure and found no horizontal page overflow.
+
+To regenerate the current offline pages, install the [project requirements](../stage1/requirements.txt) and run the command below from the repository root. It writes an HTML file beside each Notebook using its saved outputs. Formulas render locally as MathML, and the figures are embedded in the HTML. If you have changed any code cells, run them in order and save the Notebook before exporting.
 
 ```sh
-python stage1/export_notebook.py LeWorldModel_lab.ipynb LeWorldModel_experiment_log.ipynb LeWorldModel_showcase.ipynb
+python stage1/export_notebook.py Notebook/CN_Exploration.ipynb Notebook/CN_Log.ipynb Notebook/EN_Showcase.ipynb
 ```
 
 The release check uses the pretrained LeWorldModel for inference and a one-update gradient check. Visual adaptation scores use archived weights. Repeating upstream pretraining, refitting every visual model and rerendering every simulator image are outside this verification run. Instructions for the original image data and optional simulator dependencies are in the [data record](data/README.md).

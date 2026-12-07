@@ -5,11 +5,14 @@ from html import escape
 import json
 from pathlib import Path
 import re
+from urllib.parse import unquote, urlsplit
 
+from latex2mathml.converter import convert as latex_to_mathml
 from markdown_it import MarkdownIt
+from mdit_py_plugins.dollarmath import dollarmath_plugin
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_NOTEBOOK = ROOT / "LeWorldModel_lab.ipynb"
+DEFAULT_NOTEBOOK = ROOT / "Notebook" / "CN_Exploration.ipynb"
 
 STYLE = """
 *{box-sizing:border-box}
@@ -29,6 +32,7 @@ table{border-collapse:collapse;margin:1rem 0}th,td{border-bottom:1px solid #d2df
 list-style:none;padding:0;margin:.25rem 0}.contents li{line-height:1.55;margin:.25rem 0}
 .contents strong{font-size:.92rem}.contents a{text-decoration:none}.contents a:hover{text-decoration:underline}
 h2{scroll-margin-top:1rem}
+.math.block{margin:1rem 0;padding:.25rem 0;overflow-x:auto}
 @media(max-width:600px){body{padding:20px 14px}h1{font-size:1.6rem}.contents ul{grid-template-columns:1fr}}
 @media print{body{padding:0;font-size:10pt}figure,.result{break-inside:avoid}details{display:none}}
 """
@@ -38,15 +42,36 @@ def joined(value):
     return "".join(value) if isinstance(value, list) else value
 
 
+def render_math(latex, options):
+    display = "block" if options["display_mode"] else "inline"
+    return latex_to_mathml(latex, display=display)
+
+
+def embed_markdown_figures(tokens, directory):
+    for token in tokens:
+        for child in token.children or []:
+            if child.type != "image":
+                continue
+            url = urlsplit(child.attrGet("src"))
+            if url.scheme or url.netloc or not url.path.lower().endswith(".png"):
+                continue
+            path = (directory / unquote(url.path)).resolve()
+            if not path.is_relative_to(ROOT):
+                raise ValueError(f"Notebook figure is outside the repository: {url.path}")
+            encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+            child.attrSet("src", f"data:image/png;base64,{encoded}")
+
+
 def export_notebook(source_path):
     nb = json.loads(source_path.read_text(encoding="utf-8"))
-    english = source_path.stem == "LeWorldModel_showcase"
+    english = nb["metadata"].get("language") == "en"
     lang = "en" if english else "zh-CN"
     code_label = "Code" if english else "代码"
     nav_label = "Research questions" if english else "目录"
     page_title = next((line[2:].strip() for cell in nb["cells"] if cell["cell_type"] == "markdown"
                   for line in joined(cell["source"]).splitlines() if line.startswith("# ")), source_path.stem)
     markdown = MarkdownIt("commonmark", {"html": False}).enable("table")
+    markdown.use(dollarmath_plugin, renderer=render_math)
     blocks = []
     sections = []
     number = 0
@@ -54,6 +79,7 @@ def export_notebook(source_path):
         source = joined(cell["source"])
         if cell["cell_type"] == "markdown":
             tokens = markdown.parse(source)
+            embed_markdown_figures(tokens, source_path.parent)
             for index, token in enumerate(tokens):
                 if token.type == "heading_open" and token.tag == "h2":
                     title = tokens[index + 1].content
@@ -74,14 +100,7 @@ def export_notebook(source_path):
             data = output.get("data", {})
             if "image/png" in data:
                 encoded = joined(data["image/png"]).strip()
-                png = base64.b64decode(encoded, validate=True)
-                image_name = cell["metadata"].get("readme_figure")
-                if image_name:
-                    if not re.fullmatch(r"[a-z0-9_-]+\.png", image_name):
-                        raise ValueError(f"Invalid README figure name: {image_name}")
-                    figures = source_path.parent / "figures"
-                    figures.mkdir(exist_ok=True)
-                    (figures / image_name).write_bytes(png)
+                base64.b64decode(encoded, validate=True)
                 alt = escape(cell["metadata"]["figure_alt"], quote=True)
                 blocks.append(f'<figure><img alt="{alt}" src="data:image/png;base64,{encoded}"></figure>')
             elif output.get("output_type") == "stream" or "text/plain" in data:

@@ -1,6 +1,6 @@
 # Reacher 真值、动作与逐帧视觉编码
 
-下文的节号沿用[完整实验记录](../../LeWorldModel_experiment_log.html)。最终主笔记的[第 4 至 6 章](../../LeWorldModel_lab.html#section-4)使用这些数据。
+下文的节号沿用[完整实验记录](../../Notebook/CN_Log.html)。最终主笔记的[第 4 至 6 章](../../Notebook/CN_Exploration.html#section-4)使用这些数据。
 
 `reacher_transfer.npz` 记录作者公开的连续轨迹 41–168，共 128 条。另存的独立确认集 `reacher_confirmation.npz` 是随后 169–200 的 32 条完整轨迹，包含同名字段，并额外保留最后 ViT 块的 `residual`。每条从原始控制步 0 到 200，每隔五步保留一帧，共 41 帧。轨迹划分按完整编号进行，数据导出不按动作、状态或模型表现筛选。虽然这些轨迹与本项目此前已评分的轨迹分开，公开检查点可能在预训练时见过它们。[作者数据的固定修订](https://huggingface.co/datasets/quentinll/lewm-reacher/tree/e70a080d0d04c6072123c9ebd343acf7fff28dbf) · [Reacher 权重的固定修订](https://huggingface.co/quentinll/lewm-reacher/tree/62adae4b71dc474ddf8f794c476ebfe737a743ca)
 

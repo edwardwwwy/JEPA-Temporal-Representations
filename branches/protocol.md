@@ -1,6 +1,6 @@
 # 同一起点的两种未来
 
-> 编者注：原方案中的“第 8 节”指冻结模型阶段的腕角实验。完整实验记录在第 2 节串联历史消融、腕角读出与双动作比较。[完整实验记录](../LeWorldModel_experiment_log.html#section-2) · [当时的完整版本](https://github.com/edwardwwwy/lewm-history-representation/blob/d963e0bd36e1eee98c95431dd7605a66be3e806a/LeWorldModel_lab.ipynb)
+> 编者注：原方案中的“第 8 节”指冻结模型阶段的腕角实验。完整实验记录在第 2 节串联历史消融、腕角读出与双动作比较。[完整实验记录](../Notebook/CN_Log.html#section-2) · [当时的完整版本](https://github.com/edwardwwwy/lewm-history-representation/blob/d963e0bd36e1eee98c95431dd7605a66be3e806a/LeWorldModel_lab.ipynb)
 
 第 8 节里，真实历史使未来编码的误差下降，但从该编码读出的腕角没有稳定改善。继续增加关节读出器，每次仍只检查一个人为选择的坐标。也可以寻找姿态相近、转向相反的录像来比较，但两条录像中的初态和动作很难精确相同。本轮改用模拟器，从完全相同的当前状态试两种动作。这样可以问一个可直接评分的问题：看到一个目标画面时，模型能否选出通向它的动作？
 
